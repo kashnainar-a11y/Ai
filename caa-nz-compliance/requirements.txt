@@ -1,0 +1,2 @@
+# Pure Python standard library (http.server, sqlite3, json, csv)
+# No external compiled dependencies required.

@@ -1,0 +1,1107 @@
+<!DOCTYPE html>
+<html lang="en-NZ">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CAA NZ | Compliance &amp; Regulatory Reporting Portal — Te Mana Rererangi Tūmatanui o Aotearoa</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- New Zealand Government Masthead Strip -->
+  <div class="bg-[#0B1C39] text-slate-200 text-xs py-1.5 px-4 border-b border-white/10 no-print">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2">
+        <span class="inline-block w-2 h-2 rounded-full bg-emerald-400"></span>
+        <span class="font-medium tracking-wide">New Zealand Government Regulatory Portal</span>
+        <span class="text-slate-400 hidden sm:inline">•</span>
+        <span class="text-slate-300 hidden sm:inline">Civil Aviation Act 2023 &amp; NZCAR Parts 12, 43, 100, 119, 121, 125, 129, 135</span>
+      </div>
+      <div class="flex items-center gap-4 text-slate-300">
+        <span>24/7 Accident Notification: <strong class="text-white">0508 472 338</strong></span>
+        <span class="hidden md:inline">Official Forms: <strong class="text-sky-300">CA005 / CA005D / 12.151</strong></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toastBanner" class="hidden fixed bottom-5 right-5 z-50 max-w-md px-4 py-3 rounded-xl shadow-2xl border text-sm font-medium transition-all"></div>
+
+  <!-- ========================================================= -->
+  <!-- LOGIN & NEW USER REGISTRATION PAGE                        -->
+  <!-- ========================================================= -->
+  <section id="loginView" class="flex-1 flex flex-col justify-center py-8 px-4 sm:px-6 caa-te-hononga-pattern">
+    <div class="max-w-5xl w-full mx-auto space-y-6">
+
+      <!-- Brand Hero Strip -->
+      <div class="caa-header-bg text-white rounded-2xl shadow-xl p-6 sm:p-8 border border-white/10">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div class="flex items-center gap-4">
+            <div class="bg-white rounded-xl p-3 shadow-md shrink-0 border border-slate-200">
+              <svg width="104" height="44" viewBox="0 0 150 60" xmlns="http://www.w3.org/2000/svg" aria-label="CAA New Zealand Logo">
+                <path d="M28 12 C14 12 6 20 6 30 C6 40 14 48 28 48 C34 48 39 46 42 43 L36 37 C34 39 31 40 28 40 C20 40 16 36 16 30 C16 24 20 20 28 20 C31 20 34 21 36 23 L42 17 C39 14 34 12 28 12 Z" fill="#234388"/>
+                <path d="M46 48 L60 12 L70 12 L84 48 L74 48 L71 39 L59 39 L56 48 Z M61 32 L69 32 L65 20 Z" fill="#234388"/>
+                <polygon points="71,12 77,12 73,19" fill="#234388"/>
+                <path d="M82 48 L96 12 L106 12 L120 48 L110 48 L107 39 L95 39 L92 48 Z M97 32 L105 32 L101 20 Z" fill="#234388"/>
+                <polygon points="107,12 113,12 109,19" fill="#234388"/>
+                <polygon points="124,48 134,12 141,12 131,48" fill="#94A3B8"/>
+                <polygon points="134,48 144,12 150,12 140,48" fill="#475569"/>
+              </svg>
+            </div>
+            <div>
+              <span class="text-[11px] font-bold uppercase tracking-wider text-sky-300">Aviation Safety &amp; Compliance Gateway</span>
+              <h1 class="text-xl sm:text-2xl font-extrabold text-white">Civil Aviation Authority of New Zealand</h1>
+              <p class="text-xs sm:text-sm text-sky-200 italic">Te Mana Rererangi Tūmatanui o Aotearoa — Regulatory Reporting Portal</p>
+            </div>
+          </div>
+          <div class="text-xs bg-white/10 border border-white/20 rounded-xl px-4 py-2.5 text-sky-100 max-w-xs">
+            <strong class="text-white block">Role-Separated Access</strong>
+            Airline Operators and CAA NZ Regulatory Analysts sign into dedicated statutory workspaces under the Civil Aviation Act 2023.
+          </div>
+        </div>
+      </div>
+
+      <!-- Two-Column Login & Profile Overview Grid -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+        <!-- Left Column: Profile Differentiation & Quick Demo Access -->
+        <div class="lg:col-span-5 space-y-4">
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-4">
+            <h2 class="text-sm font-extrabold uppercase tracking-wider text-[#142B54]">Two Statutory Portal Profiles</h2>
+
+            <div class="p-3.5 rounded-xl bg-sky-50 border border-sky-200 space-y-1.5">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-extrabold text-[#142B54]">✈️ Profile 1: Airline / Air Operator</span>
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-sky-600 text-white">CAR 119 / 121 / 125 / 129</span>
+              </div>
+              <p class="text-xs text-slate-600">
+                File statutory <strong>CA005 / CA005D</strong> occurrence &amp; defect reports (Rule 12.57), <strong>Rule 12.151</strong> operating stats, and <strong>Part 100 SMS</strong> filings for your certified airline.
+              </p>
+              <div class="pt-1 flex flex-wrap gap-1.5">
+                <button type="button" onclick="quickFillLogin('AIRLINE', 'airnz.safety', 'CAA-AirNZ-2026')" class="text-[11px] font-semibold px-2.5 py-1 rounded bg-white border border-sky-300 text-[#234388] hover:bg-sky-100">
+                  Demo: Air NZ (Capt. Morgan)
+                </button>
+                <button type="button" onclick="quickFillLogin('AIRLINE', 'sounds.sms', 'CAA-Sounds-2026')" class="text-[11px] font-semibold px-2.5 py-1 rounded bg-white border border-sky-300 text-[#234388] hover:bg-sky-100">
+                  Demo: Sounds Air
+                </button>
+                <button type="button" onclick="quickFillLogin('AIRLINE', 'jetstar.nz', 'CAA-Jetstar-2026')" class="text-[11px] font-semibold px-2.5 py-1 rounded bg-white border border-sky-300 text-[#234388] hover:bg-sky-100">
+                  Demo: Jetstar NZ
+                </button>
+              </div>
+            </div>
+
+            <div class="p-3.5 rounded-xl bg-amber-50 border border-amber-200 space-y-1.5">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-extrabold text-[#142B54]">🛡️ Profile 2: CAA NZ Regulatory Analysis</span>
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-amber-500 text-slate-900">CAA DIRECTORATE</span>
+              </div>
+              <p class="text-xs text-slate-600">
+                Monitor cross-industry risk rates per 10,000 flight hours, triage occurrences on the <strong>5×5 Risk Matrix</strong>, verify 12.151 stats, and issue <strong>CAR Findings</strong>.
+              </p>
+              <div class="pt-1 flex flex-wrap gap-1.5">
+                <button type="button" onclick="quickFillLogin('CAA_ANALYST', 'h.thompson', 'CAA-Inspector-2026')" class="text-[11px] font-semibold px-2.5 py-1 rounded bg-white border border-amber-300 text-amber-900 hover:bg-amber-100">
+                  Demo: H. Thompson (Ops Insp.)
+                </button>
+                <button type="button" onclick="quickFillLogin('CAA_ANALYST', 'r.tewhare', 'CAA-Inspector-2026')" class="text-[11px] font-semibold px-2.5 py-1 rounded bg-white border border-amber-300 text-amber-900 hover:bg-amber-100">
+                  Demo: R. Te Whare (Airworthiness)
+                </button>
+                <button type="button" onclick="quickFillLogin('CAA_ANALYST', 'a.ngata', 'CAA-Inspector-2026')" class="text-[11px] font-semibold px-2.5 py-1 rounded bg-white border border-amber-300 text-amber-900 hover:bg-amber-100">
+                  Demo: Dr. A. Ngata (Analyst)
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Column: Sign In & Add / Register New User Card -->
+        <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 shadow-lg overflow-hidden">
+          <div class="grid grid-cols-2 border-b border-slate-200 bg-slate-50">
+            <button type="button" id="btnAuthTabLogin" onclick="switchAuthTab('LOGIN')" class="py-3.5 text-sm font-bold text-[#142B54] tab-active">
+              🔐 Sign In to Portal
+            </button>
+            <button type="button" id="btnAuthTabRegister" onclick="switchAuthTab('REGISTER')" class="py-3.5 text-sm font-bold text-slate-500 hover:text-[#142B54]">
+              ➕ Add / Register New User
+            </button>
+          </div>
+
+          <!-- AUTH TAB 1: SIGN IN -->
+          <form id="loginForm" onsubmit="submitLoginForm(event)" class="p-6 space-y-4">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 uppercase tracking-wide mb-2">1. Select Your Access Profile *</label>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <button type="button" id="loginProfileBtnAirline" onclick="selectLoginProfile('AIRLINE')" class="p-3 rounded-xl border-2 border-[#234388] bg-sky-50 text-left transition">
+                  <div class="text-xs font-extrabold text-[#142B54]">✈️ Profile 1: Airline Operator</div>
+                  <div class="text-[11px] text-slate-600 mt-0.5">Submit CA005, CA005D, 12.151 Stats &amp; SMS</div>
+                </button>
+                <button type="button" id="loginProfileBtnCAA" onclick="selectLoginProfile('CAA_ANALYST')" class="p-3 rounded-xl border-2 border-slate-200 bg-white hover:border-slate-300 text-left transition">
+                  <div class="text-xs font-extrabold text-[#142B54]">🛡️ Profile 2: CAA NZ Analyst</div>
+                  <div class="text-[11px] text-slate-600 mt-0.5">Surveillance Analytics, Triage &amp; CARs</div>
+                </button>
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Username *</label>
+              <input type="text" id="loginUsername" required autocomplete="username" placeholder="e.g. airnz.safety or h.thompson" class="w-full border border-slate-300 rounded-lg px-3.5 py-2.5 text-sm focus:outline-none focus:border-[#234388]" />
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Password *</label>
+              <input type="password" id="loginPassword" required autocomplete="current-password" placeholder="Enter your password" class="w-full border border-slate-300 rounded-lg px-3.5 py-2.5 text-sm focus:outline-none focus:border-[#234388]" />
+            </div>
+
+            <div id="loginErrorBox" class="hidden p-3 rounded-lg bg-rose-50 border border-rose-200 text-xs font-semibold text-rose-800"></div>
+
+            <button type="submit" class="w-full caa-primary-btn py-3 rounded-xl text-sm font-bold shadow">
+              Sign In to CAA NZ Portal
+            </button>
+          </form>
+
+          <!-- AUTH TAB 2: REGISTER / ADD NEW USER -->
+          <form id="registerForm" onsubmit="submitRegisterForm(event)" class="hidden p-6 space-y-4">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 uppercase tracking-wide mb-2">1. Assign Profile Type *</label>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <label class="flex items-start gap-2.5 p-3 rounded-xl border border-slate-300 cursor-pointer hover:bg-sky-50">
+                  <input type="radio" name="regProfileType" value="AIRLINE" checked onchange="toggleRegisterOperatorField()" class="mt-1" />
+                  <div>
+                    <div class="text-xs font-extrabold text-[#142B54]">✈️ Profile 1: Airline User</div>
+                    <div class="text-[11px] text-slate-600">Linked to an NZ AOC Air Operator</div>
+                  </div>
+                </label>
+                <label class="flex items-start gap-2.5 p-3 rounded-xl border border-slate-300 cursor-pointer hover:bg-amber-50">
+                  <input type="radio" name="regProfileType" value="CAA_ANALYST" onchange="toggleRegisterOperatorField()" class="mt-1" />
+                  <div>
+                    <div class="text-xs font-extrabold text-[#142B54]">🛡️ Profile 2: CAA NZ Analyst</div>
+                    <div class="text-[11px] text-slate-600">CAA Inspector / Safety Intelligence</div>
+                  </div>
+                </label>
+              </div>
+            </div>
+
+            <div id="regOperatorWrapper">
+              <label class="block text-xs font-bold text-slate-700 mb-1">Airline / AOC Certificate Holder *</label>
+              <select id="regOperatorId" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm bg-white focus:outline-none focus:border-[#234388]"></select>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Full Name *</label>
+                <input type="text" id="regFullName" required placeholder="e.g. Capt. S. Williams" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-[#234388]" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Role / Position Title *</label>
+                <input type="text" id="regRoleTitle" required placeholder="e.g. Chief Pilot / Ops Inspector" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-[#234388]" />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Username *</label>
+                <input type="text" id="regUsername" required placeholder="No spaces (e.g. s.williams)" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-[#234388]" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Password (min 6 chars) *</label>
+                <input type="password" id="regPassword" required minlength="6" placeholder="Create password" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-[#234388]" />
+              </div>
+            </div>
+
+            <div id="registerErrorBox" class="hidden p-3 rounded-lg bg-rose-50 border border-rose-200 text-xs font-semibold text-rose-800"></div>
+
+            <button type="submit" class="w-full caa-primary-btn py-3 rounded-xl text-sm font-bold shadow">
+              Create User &amp; Sign In
+            </button>
+          </form>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================= -->
+  <!-- AUTHENTICATED APPLICATION SHELL                           -->
+  <!-- ========================================================= -->
+  <div id="appShell" class="hidden flex-1 flex flex-col">
+
+  <!-- Official CAA NZ Brand Header with Te Hononga Motif -->
+  <header class="caa-header-bg text-white shadow-lg no-print">
+    <div class="caa-te-hononga-pattern">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 py-4 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+
+        <!-- Custom CAA NZ SVG Brand Mark & Wordmark -->
+        <div class="flex items-center gap-4">
+          <div class="bg-white rounded-xl p-2.5 shadow-md flex items-center gap-2 shrink-0 border border-slate-200">
+            <svg width="96" height="40" viewBox="0 0 150 60" xmlns="http://www.w3.org/2000/svg" aria-label="CAA New Zealand Logo">
+              <path d="M28 12 C14 12 6 20 6 30 C6 40 14 48 28 48 C34 48 39 46 42 43 L36 37 C34 39 31 40 28 40 C20 40 16 36 16 30 C16 24 20 20 28 20 C31 20 34 21 36 23 L42 17 C39 14 34 12 28 12 Z" fill="#234388"/>
+              <path d="M46 48 L60 12 L70 12 L84 48 L74 48 L71 39 L59 39 L56 48 Z M61 32 L69 32 L65 20 Z" fill="#234388"/>
+              <polygon points="71,12 77,12 73,19" fill="#234388"/>
+              <path d="M82 48 L96 12 L106 12 L120 48 L110 48 L107 39 L95 39 L92 48 Z M97 32 L105 32 L101 20 Z" fill="#234388"/>
+              <polygon points="107,12 113,12 109,19" fill="#234388"/>
+              <polygon points="124,48 134,12 141,12 131,48" fill="#94A3B8"/>
+              <polygon points="134,48 144,12 150,12 140,48" fill="#475569"/>
+            </svg>
+          </div>
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <h1 class="text-lg sm:text-xl font-extrabold tracking-tight text-white">
+                Civil Aviation Authority of New Zealand
+              </h1>
+              <span class="text-[11px] font-semibold px-2 py-0.5 rounded bg-white/15 border border-white/25 text-sky-100">
+                Mauri Tau • Safety System
+              </span>
+            </div>
+            <p class="text-xs sm:text-sm text-sky-200 font-medium italic">
+              Te Mana Rererangi Tūmatanui o Aotearoa — Compliance &amp; Regulatory Reporting Portal
+            </p>
+          </div>
+        </div>
+
+        <!-- Authenticated User Badge & Session Controls -->
+        <div class="flex flex-wrap items-center gap-2.5 bg-[#0B1C39]/85 px-3.5 py-2.5 rounded-xl border border-white/15">
+          <div class="pr-2 border-r border-white/15">
+            <div class="flex items-center gap-2">
+              <span id="headerProfileBadge" class="text-[11px] font-bold px-2 py-0.5 rounded">Profile</span>
+              <span id="headerUserName" class="text-xs sm:text-sm font-bold text-white">User</span>
+            </div>
+            <div id="headerUserMeta" class="text-[11px] text-sky-200 mt-0.5">Role</div>
+          </div>
+          <button onclick="openUsersModal()" class="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white text-xs font-semibold border border-white/20 transition flex items-center gap-1.5">
+            <span>👥</span><span>Users &amp; Add User</span>
+          </button>
+          <button onclick="logoutUser()" class="px-3 py-1.5 rounded-lg bg-rose-600/90 hover:bg-rose-500 text-white text-xs font-bold transition flex items-center gap-1.5">
+            <span>🚪</span><span>Sign Out</span>
+          </button>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Active Identity / Context Ribbon -->
+    <div class="bg-[#0E2244] border-t border-white/10">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-3 text-xs">
+        <div id="contextAirlineBar" class="flex flex-wrap items-center gap-3">
+          <span class="text-sky-300 font-semibold uppercase tracking-wider text-[11px]">Authenticated Airline AOC:</span>
+          <span id="activeAirlineLabel" class="bg-[#153161] border border-sky-400/40 rounded-lg px-3 py-1 text-white font-bold"></span>
+          <span id="operatorBadgeMeta" class="text-slate-300"></span>
+        </div>
+
+        <div id="contextCAABar" class="hidden flex-wrap items-center gap-3">
+          <span class="text-amber-300 font-semibold uppercase tracking-wider text-[11px]">Authenticated CAA NZ Inspector / Analyst:</span>
+          <span id="activeInspectorLabel" class="bg-[#153161] border border-amber-400/40 rounded-lg px-3 py-1 text-white font-bold"></span>
+          <span class="px-2 py-0.5 rounded bg-amber-500/20 text-amber-200 border border-amber-400/30 font-semibold">
+            Director's Regulatory Surveillance Authority
+          </span>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button onclick="exportOccurrencesCsv()" class="px-2.5 py-1 rounded bg-white/10 hover:bg-white/20 text-white border border-white/15 transition flex items-center gap-1">
+            <span>⬇️</span><span>Export CSV</span>
+          </button>
+          <button onclick="loadBootstrap()" class="px-2.5 py-1 rounded bg-white/10 hover:bg-white/20 text-white border border-white/15 transition">
+            🔄 Sync Database
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN WORKSPACE -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 space-y-6">
+
+    <!-- ========================================================= -->
+    <!-- PROFILE 1: AIRLINE / AIR OPERATOR SUBMISSION PORTAL       -->
+    <!-- ========================================================= -->
+    <section id="viewProfileAirline" class="space-y-6">
+
+      <!-- Operator Statutory Summary Banner -->
+      <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-5 grid grid-cols-1 lg:grid-cols-4 gap-4 items-center">
+        <div class="lg:col-span-2 space-y-1">
+          <div class="flex items-center gap-2">
+            <span class="px-2 py-0.5 text-[11px] font-bold rounded bg-[#E6EEF9] text-[#234388] border border-[#BFD2EE]" id="opCardAOC">AOC</span>
+            <span class="px-2 py-0.5 text-[11px] font-semibold rounded bg-teal-50 text-teal-800 border border-teal-200" id="opCardMaturity">SMS Tier</span>
+          </div>
+          <h2 class="text-xl font-bold text-[#142B54]" id="opCardName">Loading Operator...</h2>
+          <p class="text-xs text-slate-600">
+            <strong>Certified Rules:</strong> <span id="opCardRules">-</span> • <strong>Base:</strong> <span id="opCardBase">-</span>
+          </p>
+          <p class="text-xs text-slate-500">
+            <strong>Senior Persons (CAR 119):</strong> CE: <span id="opCardCE">-</span> | Safety: <span id="opCardSafety">-</span> | Maint. Ctrl: <span id="opCardMaint">-</span>
+          </p>
+        </div>
+        <div class="bg-slate-50 p-3.5 rounded-lg border border-slate-200">
+          <p class="text-xs text-slate-500 font-medium">CAR 12.57 (14-Day) On-Time Rate</p>
+          <p id="opStatOnTime" class="text-2xl font-extrabold text-emerald-700 mt-0.5">--%</p>
+          <p class="text-[11px] text-slate-500">Statutory filing timeliness</p>
+        </div>
+        <div class="bg-slate-50 p-3.5 rounded-lg border border-slate-200">
+          <p class="text-xs text-slate-500 font-medium">Open CAA Findings / Reviews</p>
+          <p id="opStatOpen" class="text-2xl font-extrabold text-[#234388] mt-0.5">0</p>
+          <p class="text-[11px] text-slate-500">Active Part 12 / Part 100 actions</p>
+        </div>
+      </div>
+
+      <!-- Airline Portal Sub-Navigation -->
+      <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="flex flex-wrap border-b border-slate-200 bg-slate-50/70">
+          <button onclick="switchAirlineTab('tabAirlineOccurrence')" id="btnAirOcc" class="px-4 py-3 text-xs sm:text-sm font-semibold text-slate-600 hover:text-[#142B54] tab-active">
+            📝 Submit CA005 / CA005D (CAR Part 12)
+          </button>
+          <button onclick="switchAirlineTab('tabAirlineStats')" id="btnAirStats" class="px-4 py-3 text-xs sm:text-sm font-semibold text-slate-600 hover:text-[#142B54]">
+            📊 Operating Statistics (CAR 12.151)
+          </button>
+          <button onclick="switchAirlineTab('tabAirlineSMS')" id="btnAirSMS" class="px-4 py-3 text-xs sm:text-sm font-semibold text-slate-600 hover:text-[#142B54]">
+            📋 Part 100 SMS &amp; Part 119 Exposition
+          </button>
+          <button onclick="switchAirlineTab('tabAirlineDocket')" id="btnAirDocket" class="px-4 py-3 text-xs sm:text-sm font-semibold text-slate-600 hover:text-[#142B54]">
+            🗂️ My Submissions &amp; CAA Responses
+          </button>
+        </div>
+
+        <!-- SUB-TAB 1: CA005 / CA005D OCCURRENCE & DEFECT FORM -->
+        <div id="tabAirlineOccurrence" class="p-5 sm:p-6 space-y-5">
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 pb-3 border-b border-slate-200">
+            <div>
+              <h3 class="text-lg font-bold text-[#142B54]">CAR Part 12 Statutory Occurrence &amp; Defect Reporting</h3>
+              <p class="text-xs text-slate-600">
+                Submit Form <strong>CA005</strong> (Accidents &amp; Incidents) or Form <strong>CA005D</strong> (Technical/Component Defects) in accordance with the Civil Aviation Act 2023 &amp; CAR Rules 12.55, 12.57, 12.59, and 12.101.
+              </p>
+            </div>
+            <div class="text-xs bg-blue-50 border border-blue-200 text-[#142B54] px-3 py-2 rounded-lg shrink-0">
+              <strong>Statutory Window:</strong> Initial Serious/Accident notice <em>as soon as practicable</em>; full details within <strong>14 days (Rule 12.57)</strong>.
+            </div>
+          </div>
+
+          <form id="occurrenceForm" onsubmit="submitOccurrenceForm(event)" class="space-y-4">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">CAA Form Type *</label>
+                <select id="occFormType" onchange="updateOccurrenceFormRules()" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm bg-white focus:outline-none focus:border-[#234388]">
+                  <option value="CA005">CA005 — Occurrence / Accident / Incident Report</option>
+                  <option value="CA005D">CA005D — Aircraft / Component Defect Report</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Severity Classification (Part 12) *</label>
+                <select id="occSeverity" onchange="updateOccurrenceFormRules()" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm bg-white focus:outline-none focus:border-[#234388]">
+                  <option value="Incident">Incident (Standard 14-Day Rule 12.57)</option>
+                  <option value="Serious Incident">Serious Incident (Immediate Rule 12.55 + 14-Day)</option>
+                  <option value="Accident">Accident (Immediate Act 2023 + Rule 12.101 Preservation)</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Occurrence Date *</label>
+                <input type="date" id="occDate" required onchange="updateOccurrenceFormRules()" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-[#234388]" />
+              </div>
+            </div>
+
+            <!-- Live Statutory Deadline Notice Box -->
+            <div id="occRuleNoticeBox" class="p-3.5 rounded-lg bg-slate-50 border border-slate-200 text-xs text-slate-700"></div>
+
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Aircraft Registration *</label>
+                <input type="text" id="occReg" required placeholder="e.g. ZK-NZQ" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm uppercase focus:outline-none focus:border-[#234388]" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Aircraft Type *</label>
+                <input type="text" id="occType" required placeholder="e.g. ATR 72-600 / A320" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-[#234388]" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Location / Aerodrome ICAO *</label>
+                <select id="occAerodrome" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm bg-white focus:outline-none focus:border-[#234388]"></select>
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Applicable NZCAR Rule Part *</label>
+                <select id="occRulePart" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm bg-white focus:outline-none focus:border-[#234388]">
+                  <option value="CAR Part 121">CAR Part 121 (Large Aeroplanes)</option>
+                  <option value="CAR Part 125">CAR Part 125 (Medium Aeroplanes)</option>
+                  <option value="CAR Part 135">CAR Part 135 (Small / Helicopters)</option>
+                  <option value="CAR Part 129">CAR Part 129 (Foreign Air Transport)</option>
+                  <option value="CAR Part 43 / 145">CAR Part 43 / 145 (Maintenance)</option>
+                  <option value="CAR Part 92 / 139">CAR Part 92 (DG) / Part 139 (Aerodrome)</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Occurrence Category *</label>
+                <select id="occCategory" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm bg-white focus:outline-none focus:border-[#234388]">
+                  <option value="Bird / Wildlife Strike">Bird / Wildlife Strike</option>
+                  <option value="Airspace / TCAS / Go-Around">Airspace / TCAS / Go-Around</option>
+                  <option value="Technical / Component Defect">Technical / Component Defect</option>
+                  <option value="Runway Excursion / Incursion">Runway Excursion / Incursion</option>
+                  <option value="Weather / Wind Shear / Turbulence">Weather / Wind Shear / Turbulence</option>
+                  <option value="Fatigue / Flight & Duty Time">Fatigue / Flight &amp; Duty Time</option>
+                  <option value="Dangerous Goods (CAR Part 92)">Dangerous Goods (CAR Part 92)</option>
+                  <option value="Cabin Safety / Medical / Security">Cabin Safety / Medical / Security</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Phase of Flight</label>
+                <select id="occPhase" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm bg-white focus:outline-none focus:border-[#234388]">
+                  <option value="Preflight / Ground Check">Preflight / Ground Check</option>
+                  <option value="Taxi / Pushback">Taxi / Pushback</option>
+                  <option value="Take-off / Initial Climb">Take-off / Initial Climb</option>
+                  <option value="Cruise / En-Route">Cruise / En-Route</option>
+                  <option value="Descent / RNP-AR Approach">Descent / Approach</option>
+                  <option value="Landing Roll">Landing Roll</option>
+                  <option value="Maintenance Hangar (Part 43/145)">Maintenance Hangar (Part 43/145)</option>
+                </select>
+              </div>
+              <div id="ataChapterWrapper">
+                <label class="block text-xs font-bold text-slate-700 mb-1">ATA Chapter (Airworthiness / CA005D)</label>
+                <select id="occATA" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm bg-white focus:outline-none focus:border-[#234388]"></select>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div class="md:col-span-2">
+                <label class="block text-xs font-bold text-slate-700 mb-1">Occurrence / Defect Summary Title *</label>
+                <input type="text" id="occTitle" required placeholder="Concise factual headline (e.g., Hydraulic pressure low warning on NZWN RWY 34 final)" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-[#234388]" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Internal Part 100 SMS Hazard ID</label>
+                <input type="text" id="occSmsId" placeholder="e.g. SMS-ANZ-2026-912" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-[#234388]" />
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Detailed Factual Narrative (CAR Rule 12.57) *</label>
+              <textarea id="occDesc" rows="3" required placeholder="Provide sequence of events, weather/operational context, crew actions, and technical findings..." class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-[#234388]"></textarea>
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Immediate Containment &amp; Part 100 SMS Action Taken</label>
+              <input type="text" id="occAction" placeholder="e.g. Aircraft inspected per AMM, component quarantined, airways radar tape requested..." class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-[#234388]" />
+            </div>
+
+            <!-- Statutory Confirmations -->
+            <div class="space-y-2 pt-2">
+              <label id="chkComponentWrapper" class="hidden flex items-start gap-2.5 p-3 rounded-lg bg-amber-50 border border-amber-200 text-xs text-amber-900 cursor-pointer">
+                <input type="checkbox" id="occComponentRetained" class="mt-0.5 rounded border-amber-400" />
+                <span>
+                  <strong>CAR Part 12 (Rule 12.57) Defect Retention Declaration:</strong> I confirm that the defective aircraft product or component has been quarantined and will be retained for <strong>at least 14 days</strong> following submission of this CA005D report unless released earlier by the CAA Director.
+                </span>
+              </label>
+
+              <label id="chkWreckageWrapper" class="hidden flex items-start gap-2.5 p-3 rounded-lg bg-rose-50 border border-rose-200 text-xs text-rose-900 cursor-pointer">
+                <input type="checkbox" id="occWreckagePreserved" class="mt-0.5 rounded border-rose-400" />
+                <span>
+                  <strong>CAR Rule 12.101 Preservation Declaration:</strong> I confirm that the aircraft, wreckage, flight recorders (FDR/CVR), and maintenance records are secured against unauthorised access or interference.
+                </span>
+              </label>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-3 pt-2">
+              <p class="text-xs text-slate-500">
+                Submitting electronically logs an official statutory timestamp with CAA NZ (ca005@caa.govt.nz registry equivalent).
+              </p>
+              <button type="submit" class="caa-primary-btn px-5 py-2.5 rounded-lg text-sm font-bold shadow">
+                Submit Statutory Report to CAA NZ
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <!-- SUB-TAB 2: CAR PART 12.151 OPERATING STATISTICS -->
+        <div id="tabAirlineStats" class="hidden p-5 sm:p-6 space-y-5">
+          <div class="border-b border-slate-200 pb-3">
+            <h3 class="text-lg font-bold text-[#142B54]">CAR Part 12 Subpart D (Rule 12.151) — Aircraft Operating Statistics</h3>
+            <p class="text-xs text-slate-600 mt-1">
+              Under <strong>Rule 12.151 Table 1–3</strong>, commercial operators for hire or reward submit <strong>quarterly returns</strong> distinguishing hours flown, domestic passenger flights between different aerodromes (A → B), flights starting and ending at the same aerodrome without intermediate landing, and freight-only flights/tonnage.
+            </p>
+          </div>
+
+          <form id="statsForm" onsubmit="submitStatsForm(event)" class="space-y-4">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Reporting Period *</label>
+                <select id="statPeriod" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm bg-white">
+                  <option value="2026 Q4 (Oct–Dec)">2026 Q4 (Oct–Dec)</option>
+                  <option value="2026 Q3 (Jul–Sep)">2026 Q3 (Jul–Sep)</option>
+                  <option value="2027 Q1 (Jan–Mar)">2027 Q1 (Jan–Mar)</option>
+                  <option value="FY 2026 Annual Return">FY 2026 Annual Return</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">CAR 12.151 Return Schedule *</label>
+                <select id="statSchedule" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm bg-white">
+                  <option value="Quarterly (Table 2: Hire or Reward)">Quarterly (Table 2: Hire or Reward)</option>
+                  <option value="Annual (Table 3: Not for Hire or Reward)">Annual (Table 3: Not for Hire or Reward)</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Statutory Due Date *</label>
+                <input type="date" id="statDueDate" required class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Total Hours Flown (Table 1) *</label>
+                <input type="number" step="0.1" min="0" id="statHours" required placeholder="e.g. 4250.5" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Passenger Flights (Aerodrome A → B) *</label>
+                <input type="number" min="0" id="statFlightsAB" required placeholder="e.g. 2840" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Same-Aerodrome Passenger Flights (No Interm. Landing) *</label>
+                <input type="number" min="0" id="statFlightsSame" required value="0" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Total Passengers Carried</label>
+                <input type="number" min="0" id="statPassengers" required placeholder="e.g. 185000" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Freight-Only Flights</label>
+                <input type="number" min="0" id="statFreightFlights" value="0" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Total Freight Carried (Tonnes)</label>
+                <input type="number" step="0.1" min="0" id="statFreightTonnes" value="0" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" />
+              </div>
+            </div>
+
+            <div class="flex justify-end">
+              <button type="submit" class="caa-primary-btn px-5 py-2.5 rounded-lg text-sm font-bold shadow">
+                Submit Rule 12.151 Statistical Return
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <!-- SUB-TAB 3: PART 100 SMS & PART 119 EXPOSITION COMPLIANCE -->
+        <div id="tabAirlineSMS" class="hidden p-5 sm:p-6 space-y-5">
+          <div class="border-b border-slate-200 pb-3">
+            <h3 class="text-lg font-bold text-[#142B54]">CAR Part 100 (SMS) &amp; Part 119 / 129 Exposition Compliance</h3>
+            <p class="text-xs text-slate-600 mt-1">
+              Submit Safety Management System (Part 100) assurance attestations, internal quality audit results, Senior Person notifications, and AOC Exposition amendments (Part 119).
+            </p>
+          </div>
+
+          <form id="smsForm" onsubmit="submitSmsForm(event)" class="space-y-4">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Compliance Filing Type *</label>
+                <select id="smsType" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm bg-white">
+                  <option value="Part 100 Quarterly Safety Assurance Attestation">Part 100 Quarterly Safety Assurance Attestation</option>
+                  <option value="Part 119 Exposition Amendment Filing">Part 119 Exposition Amendment Filing</option>
+                  <option value="Part 119 Senior Person Change / Fit & Proper">Part 119 Senior Person Change / Fit &amp; Proper</option>
+                  <option value="Part 129 Foreign AOC Operations Specification Renewal">Part 129 Foreign AOC Operations Specification Renewal</option>
+                  <option value="Corrective Action Request (CAR) Closure Evidence">Corrective Action Request (CAR) Closure Evidence</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Rule Part *</label>
+                <select id="smsRulePart" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm bg-white">
+                  <option value="CAR Part 100 / 119">CAR Part 100 / 119</option>
+                  <option value="CAR Part 121 / 100">CAR Part 121 / 100</option>
+                  <option value="CAR Part 125 / 135">CAR Part 125 / 135</option>
+                  <option value="CAR Part 129 / 100">CAR Part 129 / 100</option>
+                  <option value="CAR Part 43 / 145">CAR Part 43 / 145</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Certifying Senior Person (CAR 119) *</label>
+                <input type="text" id="smsSeniorPerson" required placeholder="Name & Role" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Internal SMS Audit Conformity Score (0–100%)</label>
+                <input type="number" min="0" max="100" id="smsAuditScore" value="95" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Open Internal Corrective Actions (CARs)</label>
+                <input type="number" min="0" id="smsOpenCars" value="0" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" />
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Compliance Summary / Exposition Reference *</label>
+              <textarea id="smsSummary" rows="3" required placeholder="Detail SMS hazard trend mitigations, audit outcomes, or Exposition revision sections..." class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm"></textarea>
+            </div>
+
+            <div class="flex justify-end">
+              <button type="submit" class="caa-primary-btn px-5 py-2.5 rounded-lg text-sm font-bold shadow">
+                Submit Part 100 / 119 Compliance Filing
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <!-- SUB-TAB 4: OPERATOR DOCKET & CAA RESPONSES -->
+        <div id="tabAirlineDocket" class="hidden p-5 sm:p-6 space-y-6">
+          <div>
+            <h3 class="text-lg font-bold text-[#142B54]">Submitted Occurrences &amp; CAA Surveillance Feedback</h3>
+            <p class="text-xs text-slate-600 mb-3">
+              Live status, Rule 12.57 timeliness, Rule 12.59 (90-day) countdown, and Inspector Corrective Actions for the selected airline.
+            </p>
+            <div class="overflow-x-auto border border-slate-200 rounded-lg">
+              <table class="w-full text-left text-xs sm:text-sm">
+                <thead class="bg-slate-100 text-slate-600 uppercase text-[11px]">
+                  <tr>
+                    <th class="py-2.5 px-3">CAA Ref / Form</th>
+                    <th class="py-2.5 px-3">Date / Aircraft</th>
+                    <th class="py-2.5 px-3">Occurrence &amp; Rule Part</th>
+                    <th class="py-2.5 px-3">12.57 (14d)</th>
+                    <th class="py-2.5 px-3">12.59 (90d)</th>
+                    <th class="py-2.5 px-3">CAA Risk</th>
+                    <th class="py-2.5 px-3">CAA Status &amp; Inspector Response</th>
+                  </tr>
+                </thead>
+                <tbody id="airlineDocketBody" class="divide-y divide-slate-200 bg-white"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div>
+              <h4 class="text-sm font-bold text-[#142B54] mb-2">📊 Rule 12.151 Operating Statistics Returns</h4>
+              <div class="overflow-x-auto border border-slate-200 rounded-lg">
+                <table class="w-full text-left text-xs">
+                  <thead class="bg-slate-100 text-slate-600 uppercase">
+                    <tr>
+                      <th class="py-2 px-3">Ref / Period</th>
+                      <th class="py-2 px-3">Hours</th>
+                      <th class="py-2 px-3">Pax Flights (A→B / Same)</th>
+                      <th class="py-2 px-3">Status</th>
+                    </tr>
+                  </thead>
+                  <tbody id="airlineStatsBody" class="divide-y divide-slate-200 bg-white"></tbody>
+                </table>
+              </div>
+            </div>
+            <div>
+              <h4 class="text-sm font-bold text-[#142B54] mb-2">📋 Part 100 SMS &amp; Part 119 Declarations</h4>
+              <div class="overflow-x-auto border border-slate-200 rounded-lg">
+                <table class="w-full text-left text-xs">
+                  <thead class="bg-slate-100 text-slate-600 uppercase">
+                    <tr>
+                      <th class="py-2 px-3">Ref / Type</th>
+                      <th class="py-2 px-3">Audit Score</th>
+                      <th class="py-2 px-3">CAA Assessment</th>
+                    </tr>
+                  </thead>
+                  <tbody id="airlineSmsBody" class="divide-y divide-slate-200 bg-white"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- PROFILE 2: CAA NZ REGULATORY ANALYSIS & SURVEILLANCE      -->
+    <!-- ========================================================= -->
+    <section id="viewProfileCAA" class="hidden space-y-6">
+
+      <!-- Authority KPI Strip -->
+      <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
+        <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+          <p class="text-[11px] font-semibold text-slate-500 uppercase">Total Part 12 Filings</p>
+          <p id="caaKpiTotal" class="text-2xl font-extrabold text-[#142B54] mt-1">0</p>
+          <p class="text-[11px] text-slate-500">CA005 &amp; CA005D</p>
+        </div>
+        <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+          <p class="text-[11px] font-semibold text-slate-500 uppercase">Pending Triage</p>
+          <p id="caaKpiPending" class="text-2xl font-extrabold text-amber-600 mt-1">0</p>
+          <p class="text-[11px] text-slate-500">Awaiting Inspector</p>
+        </div>
+        <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+          <p class="text-[11px] font-semibold text-slate-500 uppercase">High / Critical Risk</p>
+          <p id="caaKpiHighRisk" class="text-2xl font-extrabold text-rose-700 mt-1">0</p>
+          <p class="text-[11px] text-slate-500">5×5 Risk Matrix ≥10</p>
+        </div>
+        <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+          <p class="text-[11px] font-semibold text-slate-500 uppercase">12.57 (14d) Compliance</p>
+          <p id="caaKpiOnTime" class="text-2xl font-extrabold text-emerald-700 mt-1">0%</p>
+          <p class="text-[11px] text-slate-500">Statutory timeliness</p>
+        </div>
+        <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+          <p class="text-[11px] font-semibold text-slate-500 uppercase">Rate / 10,000 Hrs</p>
+          <p id="caaKpiRate" class="text-2xl font-extrabold text-[#234388] mt-1">0.00</p>
+          <p id="caaKpiHours" class="text-[11px] text-slate-500">0 hrs exposure</p>
+        </div>
+        <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+          <p class="text-[11px] font-semibold text-slate-500 uppercase">Open CAR Findings</p>
+          <p id="caaKpiFindings" class="text-2xl font-extrabold text-orange-700 mt-1">0</p>
+          <p class="text-[11px] text-slate-500">Active corrective notices</p>
+        </div>
+      </div>
+
+      <!-- CAA Surveillance Sub-Navigation -->
+      <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="flex flex-wrap border-b border-slate-200 bg-slate-50/70">
+          <button onclick="switchCAATab('tabCAADashboard')" id="btnCaaDash" class="px-4 py-3 text-xs sm:text-sm font-semibold text-slate-600 hover:text-[#142B54] tab-active">
+            📈 Safety Intelligence &amp; Scorecards
+          </button>
+          <button onclick="switchCAATab('tabCAATriage')" id="btnCaaTriage" class="px-4 py-3 text-xs sm:text-sm font-semibold text-slate-600 hover:text-[#142B54]">
+            🔍 Occurrence Triage &amp; Inspector Review
+          </button>
+          <button onclick="switchCAATab('tabCAAStatsSms')" id="btnCaaStatsSms" class="px-4 py-3 text-xs sm:text-sm font-semibold text-slate-600 hover:text-[#142B54]">
+            📑 Verify 12.151 Stats &amp; Part 100/119
+          </button>
+          <button onclick="switchCAATab('tabCAARulesAudit')" id="btnCaaRules" class="px-4 py-3 text-xs sm:text-sm font-semibold text-slate-600 hover:text-[#142B54]">
+            ⚖️ NZCAR Rulebook &amp; Audit Trail
+          </button>
+        </div>
+
+        <!-- CAA TAB 1: ANALYTICS DASHBOARD & SCORECARDS -->
+        <div id="tabCAADashboard" class="p-5 sm:p-6 space-y-6">
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div class="bg-slate-50/60 p-4 rounded-xl border border-slate-200">
+              <h4 class="text-sm font-bold text-[#142B54] mb-1">Occurrences by Hazard Category (CAR Part 12)</h4>
+              <p class="text-xs text-slate-500 mb-3">Cross-industry distribution across NZ airspace &amp; aerodromes</p>
+              <div class="h-64"><canvas id="chartCategory"></canvas></div>
+            </div>
+            <div class="bg-slate-50/60 p-4 rounded-xl border border-slate-200">
+              <h4 class="text-sm font-bold text-[#142B54] mb-1">CAA 5×5 Safety Risk Matrix Distribution</h4>
+              <p class="text-xs text-slate-500 mb-3">Occurrences segmented by ICAO/CAA Likelihood × Severity band</p>
+              <div class="h-64"><canvas id="chartRiskBand"></canvas></div>
+            </div>
+            <div class="bg-slate-50/60 p-4 rounded-xl border border-slate-200">
+              <h4 class="text-sm font-bold text-[#142B54] mb-1">Exposure-Normalized Risk Rate (per 10k Flight Hours)</h4>
+              <p class="text-xs text-slate-500 mb-3">Cross-correlating Part 12 occurrences with Rule 12.151 hours flown</p>
+              <div class="h-64"><canvas id="chartOperatorRate"></canvas></div>
+            </div>
+            <div class="bg-slate-50/60 p-4 rounded-xl border border-slate-200">
+              <h4 class="text-sm font-bold text-[#142B54] mb-1">Regulatory Filings by NZCAR Rule Part</h4>
+              <p class="text-xs text-slate-500 mb-3">Surveillance footprint across Parts 121, 125, 135, 129 &amp; 43/145</p>
+              <div class="h-64"><canvas id="chartRulePart"></canvas></div>
+            </div>
+          </div>
+
+          <!-- Operator Regulatory Compliance Scorecard -->
+          <div>
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <div>
+                <h4 class="text-base font-bold text-[#142B54]">Air Operator Regulatory Compliance &amp; Surveillance Scorecard</h4>
+                <p class="text-xs text-slate-500">Automated index weighting Rule 12.57 (14d) timeliness, Rule 12.151 returns, Part 100 SMS score, and open findings.</p>
+              </div>
+            </div>
+            <div class="overflow-x-auto border border-slate-200 rounded-lg">
+              <table class="w-full text-left text-xs sm:text-sm">
+                <thead class="bg-[#142B54] text-white text-[11px] uppercase">
+                  <tr>
+                    <th class="py-2.5 px-3">Operator &amp; AOC</th>
+                    <th class="py-2.5 px-3">Occurrences</th>
+                    <th class="py-2.5 px-3">Hours Flown (12.151)</th>
+                    <th class="py-2.5 px-3">Rate / 10k Hrs</th>
+                    <th class="py-2.5 px-3">12.57 (14d) %</th>
+                    <th class="py-2.5 px-3">SMS Score (Pt 100)</th>
+                    <th class="py-2.5 px-3">Open Findings</th>
+                    <th class="py-2.5 px-3">Compliance Index</th>
+                    <th class="py-2.5 px-3">CAA Surveillance Posture</th>
+                  </tr>
+                </thead>
+                <tbody id="caaScorecardBody" class="divide-y divide-slate-200 bg-white"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- CAA TAB 2: OCCURRENCE TRIAGE & INSPECTOR REVIEW -->
+        <div id="tabCAATriage" class="hidden p-5 sm:p-6 space-y-4">
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+            <div>
+              <h4 class="text-base font-bold text-[#142B54]">CAA Statutory Occurrence Triage &amp; Investigation Queue</h4>
+              <p class="text-xs text-slate-500">Click <strong>Inspect &amp; Assess</strong> on any filing to assign 5×5 Risk Matrix scoring, enforce Rules 12.55/12.57/12.59/12.101, and issue CAR findings.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2 text-xs">
+              <select id="triageFilterOperator" onchange="renderCAATriageTable()" class="border border-slate-300 rounded-lg px-2.5 py-1.5 bg-white">
+                <option value="ALL">All Operators</option>
+              </select>
+              <select id="triageFilterRisk" onchange="renderCAATriageTable()" class="border border-slate-300 rounded-lg px-2.5 py-1.5 bg-white">
+                <option value="ALL">All Risk Bands</option>
+                <option value="Critical">Critical Risk</option>
+                <option value="High">High Risk</option>
+                <option value="Medium">Medium Risk</option>
+                <option value="Low">Low Risk</option>
+              </select>
+              <select id="triageFilterStatus" onchange="renderCAATriageTable()" class="border border-slate-300 rounded-lg px-2.5 py-1.5 bg-white">
+                <option value="ALL">All Statuses</option>
+                <option value="PENDING">Pending Triage Only</option>
+                <option value="BREACH">Rule 12.57 Late / Flagged</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="overflow-x-auto border border-slate-200 rounded-lg">
+            <table class="w-full text-left text-xs sm:text-sm">
+              <thead class="bg-slate-100 text-slate-600 uppercase text-[11px]">
+                <tr>
+                  <th class="py-2.5 px-3">CAA Ref / Form</th>
+                  <th class="py-2.5 px-3">Operator &amp; Reg</th>
+                  <th class="py-2.5 px-3">Summary &amp; Aerodrome</th>
+                  <th class="py-2.5 px-3">Statutory Compliance</th>
+                  <th class="py-2.5 px-3">5×5 Risk</th>
+                  <th class="py-2.5 px-3">Surveillance Status</th>
+                  <th class="py-2.5 px-3">Inspector Action</th>
+                </tr>
+              </thead>
+              <tbody id="caaTriageBody" class="divide-y divide-slate-200 bg-white"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- CAA TAB 3: VERIFY 12.151 STATS & PART 100/119 -->
+        <div id="tabCAAStatsSms" class="hidden p-5 sm:p-6 space-y-6">
+          <div>
+            <h4 class="text-base font-bold text-[#142B54] mb-1">Rule 12.151 Operating Statistics Verification</h4>
+            <p class="text-xs text-slate-500 mb-3">Verify quarterly (Table 2) &amp; annual (Table 3) airline activity returns used to calculate national exposure rates.</p>
+            <div class="overflow-x-auto border border-slate-200 rounded-lg">
+              <table class="w-full text-left text-xs sm:text-sm">
+                <thead class="bg-slate-100 text-slate-600 uppercase text-[11px]">
+                  <tr>
+                    <th class="py-2.5 px-3">Ref / Operator</th>
+                    <th class="py-2.5 px-3">Period &amp; Schedule</th>
+                    <th class="py-2.5 px-3">Hours Flown</th>
+                    <th class="py-2.5 px-3">Pax Flights (A→B / Same)</th>
+                    <th class="py-2.5 px-3">Passengers / Freight</th>
+                    <th class="py-2.5 px-3">Timeliness</th>
+                    <th class="py-2.5 px-3">Status &amp; Verify</th>
+                  </tr>
+                </thead>
+                <tbody id="caaStatsVerifyBody" class="divide-y divide-slate-200 bg-white"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div>
+            <h4 class="text-base font-bold text-[#142B54] mb-1">CAR Part 100 SMS &amp; Part 119/129 Exposition Assessments</h4>
+            <p class="text-xs text-slate-500 mb-3">Review submitted Safety Management System assurance attestations and Exposition updates.</p>
+            <div class="overflow-x-auto border border-slate-200 rounded-lg">
+              <table class="w-full text-left text-xs sm:text-sm">
+                <thead class="bg-slate-100 text-slate-600 uppercase text-[11px]">
+                  <tr>
+                    <th class="py-2.5 px-3">Ref / Operator</th>
+                    <th class="py-2.5 px-3">Filing Type &amp; Rule</th>
+                    <th class="py-2.5 px-3">Senior Person (119)</th>
+                    <th class="py-2.5 px-3">Audit Score / CARs</th>
+                    <th class="py-2.5 px-3">Summary</th>
+                    <th class="py-2.5 px-3">CAA Assessment</th>
+                  </tr>
+                </thead>
+                <tbody id="caaSmsVerifyBody" class="divide-y divide-slate-200 bg-white"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- CAA TAB 4: NZCAR RULEBOOK & AUDIT TRAIL -->
+        <div id="tabCAARulesAudit" class="hidden p-5 sm:p-6 space-y-6">
+          <div>
+            <h4 class="text-base font-bold text-[#142B54] mb-1">New Zealand Civil Aviation Rules &amp; Act 2023 Compliance Framework</h4>
+            <p class="text-xs text-slate-500 mb-4">Statutory obligations enforced across this portal in accordance with Civil Aviation Authority of New Zealand rules.</p>
+            <div id="rulesReferenceGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+          </div>
+
+          <div>
+            <h4 class="text-base font-bold text-[#142B54] mb-2">Immutable Regulatory Audit Trail</h4>
+            <div class="overflow-x-auto border border-slate-200 rounded-lg max-h-80">
+              <table class="w-full text-left text-xs">
+                <thead class="bg-slate-100 text-slate-600 uppercase sticky top-0">
+                  <tr>
+                    <th class="py-2 px-3">Timestamp</th>
+                    <th class="py-2 px-3">Profile / Actor</th>
+                    <th class="py-2 px-3">Action</th>
+                    <th class="py-2 px-3">Target Ref</th>
+                    <th class="py-2 px-3">Details</th>
+                  </tr>
+                </thead>
+                <tbody id="auditLogBody" class="divide-y divide-slate-200 bg-white"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- CAA INSPECTOR REVIEW MODAL -->
+  <div id="inspectorModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto border border-slate-200">
+      <div class="bg-[#142B54] text-white px-6 py-4 flex items-center justify-between rounded-t-2xl">
+        <div>
+          <span class="text-[11px] uppercase tracking-wider text-amber-300 font-bold">CAA NZ Inspector Surveillance Review</span>
+          <h3 id="modalOccTitle" class="text-base font-bold">CAA Reference</h3>
+        </div>
+        <button onclick="closeInspectorModal()" class="text-slate-300 hover:text-white text-xl font-bold">&times;</button>
+      </div>
+
+      <form id="inspectorReviewForm" onsubmit="submitInspectorReview(event)" class="p-6 space-y-4 text-sm">
+        <input type="hidden" id="modalOccId" />
+
+        <div id="modalOccDetails" class="bg-slate-50 border border-slate-200 rounded-xl p-4 text-xs space-y-1.5"></div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">CAA 5×5 Risk — Likelihood (1–5)</label>
+            <select id="modalLikelihood" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm bg-white">
+              <option value="1">1 — Extremely Improbable</option>
+              <option value="2">2 — Improbable</option>
+              <option value="3">3 — Remote / Occasional</option>
+              <option value="4">4 — Probable</option>
+              <option value="5">5 — Frequent</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">CAA 5×5 Risk — Severity (1–5)</label>
+            <select id="modalSeverityScore" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm bg-white">
+              <option value="1">1 — Negligible</option>
+              <option value="2">2 — Minor</option>
+              <option value="3">3 — Major</option>
+              <option value="4">4 — Hazardous / Serious Incident</option>
+              <option value="5">5 — Catastrophic / Accident</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Regulatory Surveillance Status</label>
+            <select id="modalStatus" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm bg-white">
+              <option value="Submitted - Pending CAA Triage">Submitted - Pending CAA Triage</option>
+              <option value="Under CAA Investigation (Rule 12.59)">Under CAA Investigation (Rule 12.59)</option>
+              <option value="RFI Sent to Operator">RFI Sent to Operator</option>
+              <option value="Corrective Action Issued (Part 100)">Corrective Action Issued (Part 100)</option>
+              <option value="Closed - Compliant">Closed - Compliant</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Corrective Action Due Date (if Finding Issued)</label>
+            <input type="date" id="modalCarDue" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" />
+          </div>
+        </div>
+
+        <label class="flex items-center gap-2 p-3 rounded-lg bg-orange-50 border border-orange-200 text-xs font-semibold text-orange-900 cursor-pointer">
+          <input type="checkbox" id="modalFindingIssued" class="rounded border-orange-400" />
+          <span>Issue formal CAA Corrective Action Request (CAR) / Safety Finding under Part 100 &amp; Part 119</span>
+        </label>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Inspector Regulatory Assessment &amp; Direction</label>
+          <textarea id="modalNotes" rows="3" placeholder="Record Rule 12.55/12.57/12.59 assessment, Part 43 airworthiness checks, or SMS requirements..." class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm"></textarea>
+        </div>
+
+        <div class="flex justify-end gap-2 pt-2 border-t border-slate-200">
+          <button type="button" onclick="closeInspectorModal()" class="caa-secondary-btn px-4 py-2 rounded-lg text-xs font-semibold">Cancel</button>
+          <button type="submit" class="caa-primary-btn px-5 py-2 rounded-lg text-xs font-bold">Save Inspector Assessment</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  </div><!-- END #appShell -->
+
+  <!-- USER DIRECTORY & ADD NEW USER MODAL -->
+  <div id="usersModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-4xl w-full max-h-[90vh] overflow-y-auto border border-slate-200">
+      <div class="bg-[#142B54] text-white px-6 py-4 flex items-center justify-between rounded-t-2xl">
+        <div>
+          <span class="text-[11px] uppercase tracking-wider text-sky-300 font-bold">Portal Access &amp; Profile Directory</span>
+          <h3 class="text-base font-bold">Manage &amp; Add Users Across Profiles</h3>
+        </div>
+        <button onclick="closeUsersModal()" class="text-slate-300 hover:text-white text-xl font-bold">&times;</button>
+      </div>
+
+      <div class="p-6 space-y-6">
+        <!-- Add New User Form -->
+        <form id="addUserModalForm" onsubmit="submitAddUserModal(event)" class="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h4 class="text-sm font-bold text-[#142B54]">➕ Add New User to Profile</h4>
+            <span id="addUserScopeNote" class="text-[11px] text-slate-500"></span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Profile Type *</label>
+              <select id="modalUserProfileType" onchange="toggleModalUserOperatorField()" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs bg-white">
+                <option value="AIRLINE">Profile 1: Airline / Air Operator</option>
+                <option value="CAA_ANALYST">Profile 2: CAA NZ Inspector / Analyst</option>
+              </select>
+            </div>
+            <div id="modalUserOperatorWrapper">
+              <label class="block text-xs font-bold text-slate-700 mb-1">Airline AOC *</label>
+              <select id="modalUserOperatorId" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs bg-white"></select>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Full Name *</label>
+              <input type="text" id="modalUserFullName" required placeholder="e.g. Capt. E. Taylor" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Role / Position Title *</label>
+              <input type="text" id="modalUserRole" required placeholder="e.g. Safety Officer / Inspector" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Username *</label>
+              <input type="text" id="modalUserUsername" required placeholder="e.g. e.taylor" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Initial Password (min 6 chars) *</label>
+              <input type="password" id="modalUserPassword" required minlength="6" placeholder="Minimum 6 characters" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs" />
+            </div>
+          </div>
+
+          <div class="flex justify-end">
+            <button type="submit" class="caa-primary-btn px-4 py-2 rounded-lg text-xs font-bold">
+              Add User Account
+            </button>
+          </div>
+        </form>
+
+        <!-- Registered Users Directory -->
+        <div>
+          <h4 class="text-sm font-bold text-[#142B54] mb-2">Registered Users</h4>
+          <div class="overflow-x-auto border border-slate-200 rounded-lg">
+            <table class="w-full text-left text-xs">
+              <thead class="bg-slate-100 text-slate-600 uppercase text-[11px]">
+                <tr>
+                  <th class="py-2 px-3">User</th>
+                  <th class="py-2 px-3">Profile</th>
+                  <th class="py-2 px-3">Organisation / AOC</th>
+                  <th class="py-2 px-3">Role Title</th>
+                  <th class="py-2 px-3">Status</th>
+                  <th class="py-2 px-3">Action</th>
+                </tr>
+              </thead>
+              <tbody id="usersDirectoryBody" class="divide-y divide-slate-200 bg-white"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Official Footer -->
+  <footer class="bg-[#0F2347] text-slate-300 text-xs py-5 px-4 mt-10 border-t border-white/10 no-print">
+    <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3">
+      <div>
+        <strong class="text-white">Civil Aviation Authority of New Zealand</strong> • <em>Te Mana Rererangi Tūmatanui o Aotearoa</em>
+        <p class="text-[11px] text-slate-400 mt-0.5">
+          Level 15, Asteron Centre, 55 Featherston Street, Wellington 6011 • Civil Aviation Act 2023 &amp; NZCAR Surveillance Prototype
+        </p>
+      </div>
+      <div class="text-[11px] text-slate-400 text-right">
+        <span class="text-sky-300">aviation.govt.nz</span> • Mauri Tau — Safe &amp; Secure Skies for Aotearoa New Zealand
+      </div>
+    </div>
+  </footer>
+
+  <script src="/app.js"></script>
+</body>
+</html>
