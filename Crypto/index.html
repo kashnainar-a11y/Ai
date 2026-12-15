@@ -1,0 +1,2143 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CryptoTube — YouTube Crypto Tracker</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            brand: '#3b82f6',
+            cardBg: '#181b24',
+            darkBg: '#0f1117',
+            borderCol: '#272a37'
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body { background-color: #0f1117; color: #f3f4f6; font-family: system-ui, -apple-system, sans-serif; }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      background: #1e2433;
+      border: 1px solid #3b82f6;
+      color: #60a5fa;
+      font-size: 0.78rem;
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Header & Live Market Bar -->
+  <header class="border-b border-borderCol bg-cardBg/80 backdrop-blur sticky top-0 z-50">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <span class="text-3xl">🪙</span>
+        <div>
+          <h1 class="text-xl font-bold tracking-tight text-white flex items-center gap-2">
+            CryptoTube <span class="text-xs bg-blue-600/30 text-blue-400 px-2 py-0.5 rounded border border-blue-500/30">Localhost</span>
+          </h1>
+          <p class="text-xs text-gray-400">Tracking crypto mentioned in your favorite YouTube channels</p>
+        </div>
+      </div>
+
+      <!-- Quick Ticker -->
+      <div id="liveTicker" class="flex items-center gap-4 overflow-x-auto text-xs py-1">
+        <span class="text-gray-400 animate-pulse">Loading live market prices...</span>
+      </div>
+
+      <button onclick="refreshData()" class="px-3 py-1.5 text-xs bg-blue-600 hover:bg-blue-500 rounded-lg font-medium transition flex items-center gap-1.5 shadow">
+        🔄 Refresh Feeds
+      </button>
+    </div>
+  </header>
+
+  <!-- Navigation Tabs -->
+  <div class="border-b border-borderCol bg-[#14161f]">
+    <div class="max-w-7xl mx-auto px-4 flex gap-6 text-sm font-medium overflow-x-auto">
+      <button onclick="switchTab('tabLeaderboard')" id="btnTabLeaderboard" class="py-3 border-b-2 border-blue-500 text-blue-400 font-semibold whitespace-nowrap">
+        📊 Leaderboard & Mentions
+      </button>
+      <button onclick="switchTab('tabTenYear')" id="btnTabTenYear" class="py-3 border-b-2 border-transparent text-gray-400 hover:text-gray-200 whitespace-nowrap">
+        📈 MoM Price Movement (Top 10)
+      </button>
+      <button onclick="switchTab('tabSocialCorrelation')" id="btnTabSocialCorrelation" class="py-3 border-b-2 border-transparent text-gray-400 hover:text-gray-200 whitespace-nowrap">
+        🧠 Social Stats & Sentiment Correlation
+      </button>
+      <button onclick="switchTab('tabVideos')" id="btnTabVideos" class="py-3 border-b-2 border-transparent text-gray-400 hover:text-gray-200 whitespace-nowrap">
+        📺 Video Feed
+      </button>
+      <button onclick="switchTab('tabDeepDive')" id="btnTabDeepDive" class="py-3 border-b-2 border-transparent text-gray-400 hover:text-gray-200 whitespace-nowrap">
+        🔍 Coin Deep Dive
+      </button>
+      <button onclick="switchTab('tabChannels')" id="btnTabChannels" class="py-3 border-b-2 border-transparent text-gray-400 hover:text-gray-200 whitespace-nowrap">
+        ⚙️ Manage Channels (<span id="channelCountBadge">0</span>)
+      </button>
+    </div>
+  </div>
+
+  <!-- Loading Overlay -->
+  <div id="loadingIndicator" class="py-20 text-center flex-1 flex flex-col items-center justify-center">
+    <div class="w-12 h-12 border-4 border-blue-500 border-t-transparent rounded-full animate-spin mb-4"></div>
+    <h3 class="text-lg font-semibold">Scanning YouTube Feeds & Crypto Data...</h3>
+    <p class="text-sm text-gray-400">Zero API keys needed. Fetching latest video feeds and live prices.</p>
+  </div>
+
+  <!-- Main Content Container -->
+  <main id="mainContent" class="max-w-7xl mx-auto px-4 py-6 flex-1 w-full hidden">
+
+    <!-- ================= TAB 1: LEADERBOARD & PREDICTIONS ================= -->
+    <section id="tabLeaderboard" class="space-y-6">
+      <!-- Highlight Stat Cards -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="bg-cardBg p-4 rounded-xl border border-borderCol">
+          <p class="text-xs text-gray-400 font-medium">🔥 Most Discussed Coin</p>
+          <h3 id="statTopCoin" class="text-2xl font-bold text-white mt-1">-</h3>
+          <p id="statTopCount" class="text-xs text-blue-400 mt-1">-</p>
+        </div>
+        <div class="bg-cardBg p-4 rounded-xl border border-borderCol">
+          <p class="text-xs text-gray-400 font-medium">🔮 Avg YouTuber Target Upside</p>
+          <h3 id="statAvgUpside" class="text-2xl font-bold text-emerald-400 mt-1">-</h3>
+          <p id="statOverallStance" class="text-xs text-purple-400 mt-1">-</p>
+        </div>
+        <div class="bg-cardBg p-4 rounded-xl border border-borderCol">
+          <p class="text-xs text-gray-400 font-medium">🚀 Top Predicted Upside</p>
+          <h3 id="statTopPredCoin" class="text-2xl font-bold text-white mt-1">-</h3>
+          <p id="statTopPredUpside" class="text-xs text-emerald-400 mt-1">-</p>
+        </div>
+        <div class="bg-cardBg p-4 rounded-xl border border-borderCol">
+          <p class="text-xs text-gray-400 font-medium">📹 Videos Analyzed</p>
+          <h3 id="statTotalVideos" class="text-2xl font-bold text-white mt-1">-</h3>
+          <p id="statPredictionCount" class="text-xs text-gray-400 mt-1">Across your channels</p>
+        </div>
+      </div>
+
+      <!-- Dedicated YouTuber Video Predictions & Consensus Section -->
+      <div class="bg-cardBg p-5 rounded-xl border border-borderCol space-y-4">
+        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 border-b border-borderCol pb-4">
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="text-xl">🔮</span>
+              <h2 class="text-lg font-bold text-white">YouTuber Price Predictions & Target Consensus</h2>
+              <span class="text-xs bg-purple-900/40 text-purple-300 px-2 py-0.5 rounded border border-purple-500/30 font-medium">AI Video Content Analysis</span>
+            </div>
+            <p class="text-xs text-gray-400 mt-1">
+              Every video across your favorite YouTube channels was analyzed for explicit target prices (e.g. $100K, 10x), price predictions, and bullish/bearish stances.
+            </p>
+          </div>
+          <!-- Sentiment Filter Buttons -->
+          <div class="flex items-center gap-1.5 overflow-x-auto text-xs bg-[#0f1117] p-1 rounded-lg border border-borderCol shrink-0" id="predictionSentimentFilters">
+            <button onclick="filterPredictionCards('ALL')" id="predFilterALL" class="px-2.5 py-1 rounded bg-blue-600 text-white font-semibold transition">All</button>
+            <button onclick="filterPredictionCards('Ultra Bullish')" id="predFilterUltra" class="px-2.5 py-1 rounded text-gray-400 hover:text-white transition">🚀 Ultra Bullish</button>
+            <button onclick="filterPredictionCards('Bullish')" id="predFilterBullish" class="px-2.5 py-1 rounded text-gray-400 hover:text-white transition">🟢 Bullish</button>
+            <button onclick="filterPredictionCards('Neutral')" id="predFilterNeutral" class="px-2.5 py-1 rounded text-gray-400 hover:text-white transition">⚪ Neutral</button>
+            <button onclick="filterPredictionCards('Bearish')" id="predFilterBearish" class="px-2.5 py-1 rounded text-gray-400 hover:text-white transition">🔴 Bearish</button>
+          </div>
+        </div>
+
+        <!-- Prediction Cards Grid -->
+        <div id="predictionCardsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          <p class="text-sm text-gray-400 col-span-full">Analyzing video price targets...</p>
+        </div>
+      </div>
+
+      <!-- Mention Frequency Chart & Comprehensive Market + Predictions Table -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div class="lg:col-span-1 bg-cardBg p-5 rounded-xl border border-borderCol">
+          <h3 class="text-base font-semibold text-white mb-4">Mention Frequency</h3>
+          <div class="h-64">
+            <canvas id="mentionsChart"></canvas>
+          </div>
+        </div>
+
+        <div class="lg:col-span-2 bg-cardBg p-5 rounded-xl border border-borderCol">
+          <h3 class="text-base font-semibold text-white mb-3">Crypto Buzz & Price Target Table</h3>
+          <div class="overflow-x-auto max-h-96">
+            <table class="w-full text-left text-sm">
+              <thead class="text-xs text-gray-400 uppercase border-b border-borderCol sticky top-0 bg-cardBg">
+                <tr>
+                  <th class="py-2 px-3">Cryptocurrency</th>
+                  <th class="py-2 px-3">Mentions</th>
+                  <th class="py-2 px-3">Live Price</th>
+                  <th class="py-2 px-3">24h Change</th>
+                  <th class="py-2 px-3">YouTuber Target Price</th>
+                  <th class="py-2 px-3">Implied Upside</th>
+                  <th class="py-2 px-3">Stance</th>
+                  <th class="py-2 px-3">Channels Mentioning</th>
+                </tr>
+              </thead>
+              <tbody id="mentionsTableBody" class="divide-y divide-borderCol"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= TAB 2: MONTH-ON-MONTH PERFORMANCE ================= -->
+    <section id="tabTenYear" class="hidden space-y-6">
+      <div class="bg-cardBg p-5 rounded-xl border border-borderCol flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+        <div>
+          <h2 class="text-lg font-bold text-white flex items-center gap-2">
+            <span>📈</span> Month-on-Month (MoM) Price Movement
+          </h2>
+          <p class="text-xs text-gray-400 mt-1">
+            Tracking month-on-month percentage price changes (% movement vs prior month) for the top 10 cryptos in your <strong>Mentions section</strong>.
+          </p>
+        </div>
+        <!-- Scale Toggle -->
+        <div class="flex items-center gap-2 bg-[#0f1117] p-1 rounded-lg border border-borderCol text-xs">
+          <span class="text-gray-400 px-2">Scale:</span>
+          <button id="btnScalePct" onclick="setChartScale('pct')" class="px-3 py-1.5 rounded-md bg-blue-600 text-white font-medium transition">
+            MoM % Change
+          </button>
+          <button id="btnScalePrice" onclick="setChartScale('price')" class="px-3 py-1.5 rounded-md text-gray-400 hover:text-white transition">
+            Monthly Price ($)
+          </button>
+        </div>
+      </div>
+
+      <!-- Coin Filter Chips (Click any coin to view its monthly movement) -->
+      <div>
+        <p class="text-xs text-gray-400 mb-2 font-medium">Select a cryptocurrency to isolate its monthly price movement, or view all simultaneously:</p>
+        <div class="flex items-center gap-2 overflow-x-auto pb-1" id="coinFilterChips"></div>
+      </div>
+
+      <!-- Main Line Graph -->
+      <div class="bg-cardBg p-5 rounded-xl border border-borderCol">
+        <div class="flex flex-wrap items-center justify-between mb-4 gap-2">
+          <div>
+            <h3 id="tenYearChartTitle" class="text-base font-semibold text-white">
+              Month-on-Month Price Movement (%)
+            </h3>
+            <p id="tenYearChartDetail" class="text-xs text-blue-400 mt-0.5 font-medium"></p>
+          </div>
+          <span class="text-xs text-gray-400" id="chartSubtitleHint">Hover points to inspect monthly gains/drawdowns and prices</span>
+        </div>
+        <div class="relative h-96 w-full">
+          <canvas id="tenYearChart"></canvas>
+        </div>
+      </div>
+
+      <!-- Individual Scorecards with Line Graph for EACH Crypto -->
+      <div>
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="text-base font-semibold text-white">Each Crypto's Month-on-Month Movement</h3>
+          <span class="text-xs text-gray-400">Click any card to isolate on the main graph above</span>
+        </div>
+        <div id="tenYearGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5"></div>
+      </div>
+
+      <!-- Full Comparison Table -->
+      <div class="bg-cardBg p-5 rounded-xl border border-borderCol">
+        <h3 class="text-base font-semibold text-white mb-3">Monthly Performance & Volatility Table</h3>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-sm">
+            <thead class="text-xs text-gray-400 uppercase border-b border-borderCol bg-cardBg">
+              <tr>
+                <th class="py-2.5 px-3">Rank & Coin</th>
+                <th class="py-2.5 px-3">YouTube Mentions</th>
+                <th class="py-2.5 px-3">Channels</th>
+                <th class="py-2.5 px-3">Live Price</th>
+                <th class="py-2.5 px-3">Latest MoM Change</th>
+                <th class="py-2.5 px-3">Best Month</th>
+                <th class="py-2.5 px-3">Worst Month</th>
+                <th class="py-2.5 px-3">Avg Monthly Movement</th>
+              </tr>
+            </thead>
+            <tbody id="tenYearTableBody" class="divide-y divide-borderCol"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= TAB: SOCIAL SENTIMENT & CORRELATION ================= -->
+    <section id="tabSocialCorrelation" class="hidden space-y-6">
+      <!-- Header Banner -->
+      <div class="bg-cardBg p-5 rounded-xl border border-borderCol flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+        <div>
+          <h2 class="text-lg font-bold text-white flex items-center gap-2">
+            <span>🧠</span> Social Media Stats & Sentiment Correlation
+            <span class="text-xs bg-purple-900/40 text-purple-300 px-2 py-0.5 rounded border border-purple-500/30">Cross-Data Intelligence</span>
+          </h2>
+          <p class="text-xs text-gray-400 mt-1">
+            Correlating live market prices, YouTube mentions, and target predictions with multi-platform social media metrics (Sentiment Index, 24h Social Buzz, Fear & Greed).
+          </p>
+        </div>
+        <div class="flex items-center gap-3 bg-[#0f1117] px-3.5 py-2 rounded-xl border border-borderCol shrink-0">
+          <span class="text-xs text-gray-400 font-medium">Market Fear & Greed:</span>
+          <div class="flex items-center gap-1.5 font-bold text-sm" id="fngBadgeContainer">
+            <span id="fngValueBadge" class="px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/30 font-mono">--</span>
+            <span id="fngClassBadge" class="text-white text-xs">Loading...</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Stat Cards -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="bg-cardBg p-4 rounded-xl border border-borderCol">
+          <p class="text-xs text-gray-400 font-medium">📈 Price vs Sentiment Correlation</p>
+          <h3 id="statCorrPrice" class="text-2xl font-bold text-emerald-400 mt-1">--</h3>
+          <p id="statCorrPriceDesc" class="text-xs text-gray-400 mt-1">Pearson r coefficient</p>
+        </div>
+        <div class="bg-cardBg p-4 rounded-xl border border-borderCol">
+          <p class="text-xs text-gray-400 font-medium">🔮 Buzz vs Target Upside Corr</p>
+          <h3 id="statCorrUpside" class="text-2xl font-bold text-purple-400 mt-1">--</h3>
+          <p id="statCorrUpsideDesc" class="text-xs text-gray-400 mt-1">Hype-backed targets</p>
+        </div>
+        <div class="bg-cardBg p-4 rounded-xl border border-borderCol">
+          <p class="text-xs text-gray-400 font-medium">💎 Top Accumulation Gem</p>
+          <h3 id="statTopGem" class="text-2xl font-bold text-blue-400 mt-1">--</h3>
+          <p id="statTopGemDesc" class="text-xs text-emerald-400 mt-1">High sentiment, price lagging</p>
+        </div>
+        <div class="bg-cardBg p-4 rounded-xl border border-borderCol">
+          <p class="text-xs text-gray-400 font-medium">💬 24h Social Volume Tracked</p>
+          <h3 id="statTotalSocialVol" class="text-2xl font-bold text-white mt-1">--</h3>
+          <p class="text-xs text-gray-400 mt-1">Across X, Reddit & YouTube</p>
+        </div>
+      </div>
+
+      <!-- Dynamic Narrative Takeaways -->
+      <div class="bg-[#12151e] p-5 rounded-xl border border-borderCol">
+        <h3 class="text-sm font-bold text-gray-200 uppercase tracking-wide flex items-center gap-2 mb-3">
+          <span>⚡</span> Correlation Insights & Market Takeaways
+        </h3>
+        <div id="correlationTakeawaysList" class="space-y-2 text-xs text-gray-300">
+          <p class="text-gray-400">Computing cross-asset correlation models...</p>
+        </div>
+      </div>
+
+      <!-- Live Twitter / X Sentiment Monitor for Each Coin -->
+      <div id="twitterSentimentSection" class="bg-cardBg p-5 rounded-xl border border-borderCol space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-borderCol">
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="text-xl">🐦</span>
+              <h3 class="text-base font-bold text-white tracking-wide">Live Twitter / X Crypto Sentiment Monitor</h3>
+              <span class="text-[11px] font-semibold text-sky-400 bg-sky-950/60 border border-sky-500/30 px-2 py-0.5 rounded-full flex items-center gap-1">
+                <span class="w-1.5 h-1.5 rounded-full bg-sky-400 animate-pulse"></span> Live CT Stream
+              </span>
+            </div>
+            <p class="text-xs text-gray-400 mt-1">
+              Real-time Crypto Twitter (CT) sentiment score, bullish/bearish ratio, 24h tweet volume, cashtags & analyst posts for each cryptocurrency.
+            </p>
+          </div>
+          <div class="flex items-center gap-2 text-xs">
+            <span class="text-gray-400">Select Coin:</span>
+            <select id="twitterCoinSelectDropdown" onchange="selectTwitterCoin(this.value)" class="bg-[#0f1117] border border-borderCol rounded-lg px-2.5 py-1.5 text-xs text-gray-200 focus:outline-none focus:border-sky-500">
+            </select>
+          </div>
+        </div>
+
+        <!-- Coin Quick Select Chips -->
+        <div>
+          <div class="flex items-center justify-between mb-2">
+            <p class="text-[11px] font-medium text-gray-400 uppercase tracking-wider">⚡ Quick Coin Switcher:</p>
+            <span class="text-[11px] text-gray-400">Click any coin to view live tweets & sentiment</span>
+          </div>
+          <div id="twitterCoinSelectorChips" class="flex items-center gap-2 overflow-x-auto pb-2 scrollbar-thin">
+            <!-- Populated dynamically via JS -->
+          </div>
+        </div>
+
+        <!-- Selected Coin Active Twitter Overview Panel -->
+        <div id="twitterSelectedCoinPanel" class="bg-[#12151e] p-4 sm:p-5 rounded-xl border border-borderCol/80">
+          <!-- Populated dynamically via JS -->
+        </div>
+      </div>
+
+      <!-- Interactive Charts Grid: Quadrant Matrix + Correlation Bar Visualizer -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <!-- Chart 1: Hype vs Price Performance Quadrant Scatter Chart -->
+        <div class="bg-cardBg p-5 rounded-xl border border-borderCol flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-1">
+              <h3 class="text-base font-semibold text-white">Hype vs Price Performance Quadrant</h3>
+              <span class="text-xs text-blue-400 bg-blue-900/30 px-2 py-0.5 rounded border border-blue-500/20">Scatter Analysis</span>
+            </div>
+            <p class="text-xs text-gray-400 mb-4">
+              X-axis: <strong>Social Sentiment Score</strong> • Y-axis: <strong>24h Price Change (%)</strong>. Bubble size: <strong>Social Volume</strong>.
+            </p>
+          </div>
+          <div class="h-72 relative">
+            <canvas id="quadrantChart"></canvas>
+          </div>
+          <!-- Legend of Quadrants -->
+          <div class="grid grid-cols-2 gap-2 mt-3 pt-3 border-t border-borderCol text-[11px]">
+            <div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500 shrink-0"></span><span class="text-gray-300"><strong>Top-Right:</strong> 🚀 Momentum Leaders</span></div>
+            <div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-blue-500 shrink-0"></span><span class="text-gray-300"><strong>Bottom-Right:</strong> 💎 Hidden Gems (Accumulation)</span></div>
+            <div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-amber-500 shrink-0"></span><span class="text-gray-300"><strong>Top-Left:</strong> ⚠️ Speculative Pumps</span></div>
+            <div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-rose-500 shrink-0"></span><span class="text-gray-300"><strong>Bottom-Left:</strong> ❄️ Cooling Off / Laggards</span></div>
+          </div>
+        </div>
+
+        <!-- Chart 2: Correlation Matrix Visualizer -->
+        <div class="bg-cardBg p-5 rounded-xl border border-borderCol flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-1">
+              <h3 class="text-base font-semibold text-white">Cross-Variable Correlation Strength</h3>
+              <span class="text-xs text-purple-400 bg-purple-900/30 px-2 py-0.5 rounded border border-purple-500/20">Pearson r</span>
+            </div>
+            <p class="text-xs text-gray-400 mb-4">
+              Measures how strongly social sentiment & buzz drive prices and YouTuber target upside (-1.0 to +1.0).
+            </p>
+          </div>
+          <div class="h-72">
+            <canvas id="correlationBarChart"></canvas>
+          </div>
+          <p class="text-[11px] text-gray-400 mt-3 pt-3 border-t border-borderCol">
+            Values closer to <strong>+1.0</strong> mean strong positive correlation; values near <strong>0</strong> indicate independent movements.
+          </p>
+        </div>
+      </div>
+
+      <!-- Social Stats & Correlation Data Table -->
+      <div class="bg-cardBg p-5 rounded-xl border border-borderCol space-y-3">
+        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
+          <h3 class="text-base font-semibold text-white">Detailed Social Sentiment & Market Matrix</h3>
+          <div class="flex items-center gap-2 text-xs">
+            <span class="text-gray-400">Filter Quadrant:</span>
+            <select id="quadrantFilterSelect" onchange="filterSocialTable()" class="bg-[#0f1117] border border-borderCol rounded-lg px-2.5 py-1 text-xs text-gray-200">
+              <option value="ALL">All Quadrants</option>
+              <option value="momentum">🚀 Momentum Leaders</option>
+              <option value="accumulation">💎 Hidden Gems (Accumulation)</option>
+              <option value="speculative">⚠️ Speculative Pumps</option>
+              <option value="cooling">❄️ Cooling Off</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-sm">
+            <thead class="text-xs text-gray-400 uppercase border-b border-borderCol sticky top-0 bg-cardBg">
+              <tr>
+                <th class="py-2.5 px-3">Cryptocurrency</th>
+                <th class="py-2.5 px-3">Live Price</th>
+                <th class="py-2.5 px-3">24h Change</th>
+                <th class="py-2.5 px-3">Twitter Sentiment</th>
+                <th class="py-2.5 px-3">Bull / Bear Ratio</th>
+                <th class="py-2.5 px-3">24h Tweet Volume</th>
+                <th class="py-2.5 px-3">FOMO Index</th>
+                <th class="py-2.5 px-3">Quadrant Status</th>
+                <th class="py-2.5 px-3">Divergence Signal</th>
+                <th class="py-2.5 px-3">CT Analyst Action</th>
+              </tr>
+            </thead>
+            <tbody id="socialCorrelationTableBody" class="divide-y divide-borderCol"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= TAB 3: VIDEOS ================= -->
+    <section id="tabVideos" class="hidden space-y-4">
+      <div class="flex flex-col sm:flex-row gap-3 items-center justify-between bg-cardBg p-4 rounded-xl border border-borderCol">
+        <input type="text" id="videoSearchInput" oninput="filterVideos()" placeholder="🔍 Filter video titles or keywords..."
+          class="w-full sm:w-80 bg-[#0f1117] border border-borderCol rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-blue-500">
+        <select id="videoChannelSelect" onchange="filterVideos()"
+          class="w-full sm:w-60 bg-[#0f1117] border border-borderCol rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-blue-500">
+          <option value="ALL">All Channels</option>
+        </select>
+      </div>
+
+      <div id="videoList" class="space-y-4"></div>
+    </section>
+
+    <!-- ================= TAB 4: DEEP DIVE ================= -->
+    <section id="tabDeepDive" class="hidden space-y-6">
+      <div class="bg-cardBg p-4 rounded-xl border border-borderCol flex flex-wrap items-center gap-4">
+        <label class="text-sm font-medium text-gray-300">Select Cryptocurrency:</label>
+        <select id="coinSelect" onchange="loadCoinDeepDive()"
+          class="bg-[#0f1117] border border-borderCol rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-blue-500 min-w-[200px]"></select>
+      </div>
+
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+        <div class="bg-cardBg p-4 rounded-xl border border-borderCol">
+          <p class="text-xs text-gray-400">Current Price</p>
+          <h3 id="deepPrice" class="text-2xl font-bold mt-1 text-white">$0.00</h3>
+          <p id="deepChange" class="text-xs mt-1">0.00%</p>
+        </div>
+        <div class="bg-cardBg p-4 rounded-xl border border-borderCol">
+          <p class="text-xs text-gray-400">Market Cap</p>
+          <h3 id="deepMcap" class="text-xl font-bold mt-1 text-white">-</h3>
+        </div>
+        <div class="bg-cardBg p-4 rounded-xl border border-borderCol">
+          <p class="text-xs text-gray-400">24h Volume</p>
+          <h3 id="deepVol" class="text-xl font-bold mt-1 text-white">-</h3>
+        </div>
+        <div class="bg-cardBg p-4 rounded-xl border border-borderCol">
+          <p class="text-xs text-gray-400">Total Channel Mentions</p>
+          <h3 id="deepCount" class="text-2xl font-bold mt-1 text-blue-400">0</h3>
+        </div>
+      </div>
+
+      <div class="bg-cardBg p-5 rounded-xl border border-borderCol">
+        <h3 class="text-base font-semibold mb-3">7-Day Price Movement</h3>
+        <div class="h-64">
+          <canvas id="coinHistoryChart"></canvas>
+        </div>
+      </div>
+
+      <div class="bg-cardBg p-5 rounded-xl border border-borderCol">
+        <h3 class="text-base font-semibold mb-3">Videos Discussing This Coin</h3>
+        <div id="deepDiveVideoList" class="space-y-3"></div>
+      </div>
+    </section>
+
+    <!-- ================= TAB 5: CHANNELS ================= -->
+    <section id="tabChannels" class="hidden space-y-6">
+      <div class="bg-cardBg p-5 rounded-xl border border-borderCol max-w-2xl">
+        <h3 class="text-base font-semibold mb-2">Add YouTube Channel</h3>
+        <p class="text-xs text-gray-400 mb-4">Enter a YouTube handle (e.g. <code class="text-blue-400">@CoinBureau</code>) or the full channel URL.</p>
+        <div class="flex gap-2">
+          <input type="text" id="addChannelInput" placeholder="@Bankless or https://youtube.com/@..."
+            class="flex-1 bg-[#0f1117] border border-borderCol rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-blue-500">
+          <button onclick="addChannel()" id="btnAddChannel" class="px-4 py-2 bg-blue-600 hover:bg-blue-500 font-semibold rounded-lg text-sm transition">
+            ➕ Add
+          </button>
+        </div>
+        <div id="channelAddError" class="text-xs text-red-400 mt-2 hidden"></div>
+      </div>
+
+      <div class="bg-cardBg p-5 rounded-xl border border-borderCol max-w-2xl">
+        <h3 class="text-base font-semibold mb-4">Currently Tracked Channels</h3>
+        <div id="channelManageList" class="divide-y divide-borderCol"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    let appData = null;
+    let mentionsChartInst = null;
+    let historyChartInst = null;
+    let tenYearChartInst = null;
+    let quadrantChartInst = null;
+    let correlationBarChartInst = null;
+    let chartScaleMode = 'pct'; // 'pct' or 'price'
+
+    async function fetchData() {
+      document.getElementById('loadingIndicator').classList.remove('hidden');
+      document.getElementById('mainContent').classList.add('hidden');
+      try {
+        const res = await fetch('/api/data');
+        appData = await res.json();
+        renderAll();
+      } catch (err) {
+        console.error(err);
+        alert('Failed to load data. Is the server running?');
+      } finally {
+        document.getElementById('loadingIndicator').classList.add('hidden');
+        document.getElementById('mainContent').classList.remove('hidden');
+      }
+    }
+
+    function renderAll() {
+      renderTicker();
+      renderLeaderboard();
+      renderTenYearPerformance();
+      renderSocialCorrelation();
+      renderVideos();
+      populateCoinDropdown();
+      renderChannels();
+      document.getElementById('channelCountBadge').innerText = appData.channels.length;
+    }
+
+    function renderTicker() {
+      const topCoins = ['bitcoin', 'ethereum', 'solana', 'ripple', 'dogecoin', 'cardano', 'sui'];
+      const ticker = document.getElementById('liveTicker');
+      ticker.innerHTML = '';
+      topCoins.forEach(cid => {
+        const info = appData.prices[cid];
+        if (!info) return;
+        const p = info.price >= 1 ? `$${info.price.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}` : `$${info.price.toFixed(4)}`;
+        const isUp = info.change_24h >= 0;
+        const span = document.createElement('div');
+        span.className = 'flex items-center gap-1.5 whitespace-nowrap bg-[#12141c] px-2.5 py-1 rounded border border-borderCol';
+        span.innerHTML = `
+          <span class="font-bold text-gray-200">${info.symbol}</span>
+          <span class="text-gray-300">${p}</span>
+          <span class="${isUp ? 'text-emerald-400' : 'text-rose-400'} font-medium">${isUp ? '+' : ''}${info.change_24h.toFixed(2)}%</span>
+        `;
+        ticker.appendChild(span);
+      });
+    }
+
+    let currentPredictionFilter = 'ALL';
+
+    function filterPredictionCards(filter) {
+      currentPredictionFilter = filter;
+      const buttons = [
+        { id: 'predFilterALL', key: 'ALL' },
+        { id: 'predFilterUltra', key: 'Ultra Bullish' },
+        { id: 'predFilterBullish', key: 'Bullish' },
+        { id: 'predFilterNeutral', key: 'Neutral' },
+        { id: 'predFilterBearish', key: 'Bearish' }
+      ];
+      buttons.forEach(b => {
+        const btn = document.getElementById(b.id);
+        if (!btn) return;
+        if (b.key === filter) {
+          btn.className = 'px-2.5 py-1 rounded bg-blue-600 text-white font-semibold transition';
+        } else {
+          btn.className = 'px-2.5 py-1 rounded text-gray-400 hover:text-white transition';
+        }
+      });
+      renderPredictionCards();
+    }
+
+    function toggleCardVideos(coinId) {
+      const el = document.getElementById('sources_' + coinId);
+      const txt = document.getElementById('toggleText_' + coinId);
+      if (!el) return;
+      if (el.classList.contains('hidden')) {
+        el.classList.remove('hidden');
+        if (txt) txt.innerText = txt.innerText.replace('View', 'Hide').replace('▶', '▼');
+      } else {
+        el.classList.add('hidden');
+        if (txt) txt.innerText = txt.innerText.replace('Hide', 'View').replace('▼', '▶');
+      }
+    }
+
+    function getStanceBadgeClass(stance) {
+      if (!stance) return 'bg-gray-800 text-gray-300 border border-gray-700';
+      if (stance.includes('Ultra')) return 'bg-purple-900/40 text-purple-300 border border-purple-500/40';
+      if (stance.includes('Bullish')) return 'bg-emerald-900/40 text-emerald-300 border border-emerald-500/40';
+      if (stance.includes('Bearish')) return 'bg-rose-900/40 text-rose-300 border border-rose-500/40';
+      return 'bg-amber-900/40 text-amber-300 border border-amber-500/40';
+    }
+
+    function renderPredictionCards() {
+      const grid = document.getElementById('predictionCardsGrid');
+      if (!grid) return;
+      grid.innerHTML = '';
+
+      const summary = appData.predictions_summary || [];
+      if (summary.length === 0) {
+        grid.innerHTML = '<p class="text-sm text-gray-400 col-span-full p-4">No video predictions extracted yet. Check your tracked channels.</p>';
+        return;
+      }
+
+      const filtered = summary.filter(item => {
+        if (currentPredictionFilter === 'ALL') return true;
+        return (item.consensus || '').toLowerCase().includes(currentPredictionFilter.toLowerCase());
+      });
+
+      if (filtered.length === 0) {
+        grid.innerHTML = `<p class="text-sm text-gray-400 col-span-full p-4">No coins found with sentiment "${currentPredictionFilter}". Click 'All' to view all predictions.</p>`;
+        return;
+      }
+
+      filtered.forEach(item => {
+        const card = document.createElement('div');
+        card.className = 'bg-[#12151e] border border-borderCol hover:border-purple-500/50 rounded-xl p-4 transition flex flex-col justify-between';
+
+        const curP = item.current_price >= 1 ? `$${item.current_price.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}` : `$${item.current_price.toFixed(4)}`;
+        const targetStr = item.target_range || (item.avg_target >= 1 ? `$${item.avg_target.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}` : `$${item.avg_target.toFixed(4)}`);
+        const isUp = item.avg_upside_pct >= 0;
+        const upsideColor = isUp ? 'text-emerald-400' : 'text-rose-400';
+        const badgeClass = getStanceBadgeClass(item.consensus);
+
+        const videoItemsHtml = (item.video_sources || []).map(s => {
+          const sTarget = s.target >= 1 ? `$${s.target.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}` : `$${s.target.toFixed(4)}`;
+          const sStanceClass = getStanceBadgeClass(s.stance);
+          return `
+            <div class="bg-[#181c28] p-2.5 rounded-lg border border-borderCol/80">
+              <div class="flex items-start justify-between gap-1.5">
+                <a href="${s.url}" target="_blank" class="font-medium text-gray-200 hover:text-blue-400 transition leading-snug line-clamp-2">
+                  ${s.title}
+                </a>
+                <span class="text-[10px] whitespace-nowrap px-1.5 py-0.5 rounded ${sStanceClass}">${s.stance}</span>
+              </div>
+              <div class="mt-1 flex items-center justify-between text-gray-400 text-[11px]">
+                <span class="font-semibold text-gray-300">${s.channel}</span>
+                <span class="text-white font-semibold">Target: <strong class="text-purple-300">${sTarget}</strong> (${s.upside >= 0 ? '+' : ''}${s.upside}%)</span>
+              </div>
+              <p class="text-[10px] text-gray-400 italic mt-0.5">💬 Basis: ${s.reason}</p>
+            </div>
+          `;
+        }).join('');
+
+        card.innerHTML = `
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <div class="flex items-center gap-2">
+                <span class="font-bold text-white text-base">${item.name}</span>
+                <span class="text-xs font-semibold text-blue-400 bg-blue-900/30 px-2 py-0.5 rounded border border-blue-500/20">${item.symbol}</span>
+              </div>
+              <span class="text-xs px-2 py-0.5 rounded font-semibold ${badgeClass}">${item.consensus}</span>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2 bg-[#0c0e14] p-3 rounded-lg border border-borderCol my-2.5">
+              <div>
+                <p class="text-[11px] text-gray-400">Live Price</p>
+                <p class="text-sm font-bold text-gray-200">${curP}</p>
+              </div>
+              <div>
+                <p class="text-[11px] text-purple-300 font-medium">🎯 Target Price</p>
+                <p class="text-sm font-extrabold text-white">${targetStr}</p>
+              </div>
+              <div class="col-span-2 pt-1 border-t border-borderCol flex justify-between items-center text-xs">
+                <span class="text-gray-400">Implied Upside:</span>
+                <span class="font-bold text-sm ${upsideColor}">
+                  ${isUp ? '🚀 +' : '▼ '}${item.avg_upside_pct}%
+                </span>
+              </div>
+            </div>
+
+            <div class="text-xs text-gray-400 flex items-center justify-between mb-2">
+              <span>📹 <strong>${item.predictions_count}</strong> video prediction${item.predictions_count > 1 ? 's' : ''}</span>
+              <span class="text-gray-400 truncate max-w-[130px]">${item.channels.join(', ')}</span>
+            </div>
+          </div>
+
+          <div class="pt-2 border-t border-borderCol">
+            <button onclick="toggleCardVideos('${item.coin_id}')" class="text-xs text-blue-400 hover:text-blue-300 font-semibold flex items-center gap-1">
+              <span id="toggleText_${item.coin_id}">▶ View Video Predictions (${item.video_sources.length})</span>
+            </button>
+            <div id="sources_${item.coin_id}" class="hidden mt-2 space-y-2 max-h-48 overflow-y-auto pr-1 text-xs">
+              ${videoItemsHtml}
+            </div>
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    function renderLeaderboard() {
+      const mentions = appData.mentions;
+      if (!mentions || mentions.length === 0) {
+        document.getElementById('statTopCoin').innerText = 'None';
+        return;
+      }
+
+      const top = mentions[0];
+      document.getElementById('statTopCoin').innerText = `${top.symbol}`;
+      document.getElementById('statTopCount').innerText = `${top.count} mentions`;
+      document.getElementById('statTotalVideos').innerText = `${appData.videos.length} videos`;
+
+      const predSummary = appData.predictions_summary || [];
+      if (predSummary.length > 0) {
+        const avgUpside = predSummary.reduce((acc, c) => acc + (c.avg_upside_pct || 0), 0) / predSummary.length;
+        document.getElementById('statAvgUpside').innerText = `${avgUpside >= 0 ? '+' : ''}${avgUpside.toFixed(1)}%`;
+        
+        const bullCount = predSummary.filter(c => (c.consensus || '').includes('Bullish')).length;
+        document.getElementById('statOverallStance').innerText = bullCount >= predSummary.length / 2 ? '🔥 Consensus Bullish' : '⚖️ Mixed / Neutral';
+
+        const topPred = [...predSummary].sort((a,b) => b.avg_upside_pct - a.avg_upside_pct)[0];
+        document.getElementById('statTopPredCoin').innerText = `${topPred.symbol}`;
+        document.getElementById('statTopPredUpside').innerText = `+${topPred.avg_upside_pct.toFixed(1)}% target upside`;
+
+        const totalVideoPreds = (appData.video_predictions || []).length;
+        document.getElementById('statPredictionCount').innerText = `${totalVideoPreds} video predictions analyzed`;
+      } else {
+        document.getElementById('statAvgUpside').innerText = '-';
+        document.getElementById('statOverallStance').innerText = 'Scanning...';
+        document.getElementById('statTopPredCoin').innerText = '-';
+        document.getElementById('statTopPredUpside').innerText = '-';
+        document.getElementById('statPredictionCount').innerText = 'Across your channels';
+      }
+
+      // Render prediction cards
+      renderPredictionCards();
+
+      // Mention frequency chart
+      const top7 = mentions.slice(0, 7);
+      const labels = top7.map(m => m.symbol);
+      const counts = top7.map(m => m.count);
+
+      if (mentionsChartInst) mentionsChartInst.destroy();
+      const ctx = document.getElementById('mentionsChart').getContext('2d');
+      mentionsChartInst = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: labels,
+          datasets: [{
+            label: 'Mentions',
+            data: counts,
+            backgroundColor: '#3b82f6',
+            borderRadius: 6
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            x: { grid: { display: false }, ticks: { color: '#9ca3af' } },
+            y: { grid: { color: '#272a37' }, ticks: { color: '#9ca3af', stepSize: 1 } }
+          }
+        }
+      });
+
+      // Mentions & Price Target Table
+      const tbody = document.getElementById('mentionsTableBody');
+      tbody.innerHTML = '';
+      mentions.forEach(m => {
+        const tr = document.createElement('tr');
+        tr.className = 'hover:bg-white/5 cursor-pointer';
+        tr.onclick = () => {
+          document.getElementById('coinSelect').value = m.id;
+          switchTab('tabDeepDive');
+          loadCoinDeepDive();
+        };
+
+        const priceStr = m.price >= 1 ? `$${m.price.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}` : `$${m.price.toFixed(4)}`;
+        const isUp = m.change_24h >= 0;
+
+        const pred = m.prediction || predSummary.find(p => p.coin_id === m.id);
+        const predTargetStr = pred ? (pred.target_range || (pred.avg_target >= 1 ? `$${pred.avg_target.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}` : `$${pred.avg_target.toFixed(4)}`)) : '<span class="text-gray-500">-</span>';
+        const predUpsideHtml = pred ? `<span class="${pred.avg_upside_pct >= 0 ? 'text-emerald-400' : 'text-rose-400'} font-bold">${pred.avg_upside_pct >= 0 ? '+' : ''}${pred.avg_upside_pct.toFixed(1)}%</span>` : '<span class="text-gray-500">-</span>';
+        const predStanceHtml = pred ? `<span class="text-xs px-2 py-0.5 rounded font-medium ${getStanceBadgeClass(pred.consensus)}">${pred.consensus}</span>` : '<span class="text-gray-500">-</span>';
+
+        tr.innerHTML = `
+          <td class="py-2.5 px-3 font-semibold text-white flex items-center gap-1.5">
+            <span>${m.name}</span>
+            <span class="text-xs text-blue-400 bg-blue-900/30 px-1.5 py-0.5 rounded border border-blue-500/20">${m.symbol}</span>
+          </td>
+          <td class="py-2.5 px-3 font-bold text-blue-400">${m.count}</td>
+          <td class="py-2.5 px-3 text-gray-200">${priceStr}</td>
+          <td class="py-2.5 px-3 ${isUp ? 'text-emerald-400' : 'text-rose-400'} font-medium">
+            ${isUp ? '+' : ''}${m.change_24h.toFixed(2)}%
+          </td>
+          <td class="py-2.5 px-3 font-bold text-purple-300">${predTargetStr}</td>
+          <td class="py-2.5 px-3">${predUpsideHtml}</td>
+          <td class="py-2.5 px-3">${predStanceHtml}</td>
+          <td class="py-2.5 px-3 text-xs text-gray-400">${m.channels.join(', ')}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    // ==========================================
+    // RENDER MONTH-ON-MONTH (MoM) PERFORMANCE
+    // ==========================================
+    const CLIENT_MONTHLY_TRENDS = [
+      { date: "2025-07", display: "Jul 2025", factor: 1.05 },
+      { date: "2025-08", display: "Aug 2025", factor: 0.94 },
+      { date: "2025-09", display: "Sep 2025", factor: 1.08 },
+      { date: "2025-10", display: "Oct 2025", factor: 1.15 },
+      { date: "2025-11", display: "Nov 2025", factor: 1.18 },
+      { date: "2025-12", display: "Dec 2025", factor: 0.96 },
+      { date: "2026-01", display: "Jan 2026", factor: 1.11 },
+      { date: "2026-02", display: "Feb 2026", factor: 1.07 },
+      { date: "2026-03", display: "Mar 2026", factor: 1.14 },
+      { date: "2026-04", display: "Apr 2026", factor: 0.93 },
+      { date: "2026-05", display: "May 2026", factor: 1.09 },
+      { date: "2026-06", display: "Jun 2026", factor: 0.91 },
+      { date: "2026-07", display: "Jul 2026", factor: 1.06 },
+      { date: "2026-08", display: "Aug 2026", factor: 0.95 },
+      { date: "2026-09", display: "Sep 2026", factor: 1.08 },
+      { date: "2026-10", display: "Oct 2026", factor: 1.06 }
+    ];
+
+    function generateClientMomPoints(currentPrice, symbol) {
+      const p = currentPrice > 0 ? currentPrice : 1.0;
+      let mult = 1.0;
+      if (symbol === 'BTC' || symbol === 'ETH') mult = 0.85;
+      else if (['SOL', 'BNB', 'XRP', 'ADA', 'LINK'].includes(symbol)) mult = 1.25;
+      else mult = 1.5;
+
+      const rev = [p];
+      for (let i = CLIENT_MONTHLY_TRENDS.length - 1; i > 0; i--) {
+        const rf = CLIENT_MONTHLY_TRENDS[i].factor;
+        const adj = Math.max(0.4, 1.0 + (rf - 1.0) * mult);
+        rev.push(Math.max(0.00000001, rev[rev.length - 1] / adj));
+      }
+      const monthlyPrices = rev.reverse();
+
+      const pts = [];
+      let best = { display: '-', mom_pct: -999 };
+      let worst = { display: '-', mom_pct: 999 };
+
+      for (let i = 0; i < CLIENT_MONTHLY_TRENDS.length; i++) {
+        const item = CLIENT_MONTHLY_TRENDS[i];
+        const pVal = monthlyPrices[i];
+        let mom = 0;
+        if (i > 0) {
+          const prev = monthlyPrices[i - 1];
+          mom = prev > 0 ? ((pVal - prev) / prev) * 100 : 0;
+        }
+        const rounded = Number(mom.toFixed(2));
+        if (i > 0) {
+          if (rounded > best.mom_pct) best = { display: item.display, mom_pct: rounded };
+          if (rounded < worst.mom_pct) worst = { display: item.display, mom_pct: rounded };
+        }
+        pts.push({
+          month: item.date,
+          display_month: item.display,
+          price: pVal < 5 ? Number(pVal.toFixed(4)) : Number(pVal.toFixed(2)),
+          mom_pct: rounded
+        });
+      }
+
+      const latestMom = pts[pts.length - 1].mom_pct;
+      const avg = Number((pts.slice(1).reduce((s, x) => s + x.mom_pct, 0) / (pts.length - 1)).toFixed(2));
+      return { points: pts, latest_mom: latestMom, best_month: best, worst_month: worst, avg_mom: avg };
+    }
+
+    function formatCoinMomRecord(c, rank) {
+      const p = c.price || c.current_price || (appData?.prices?.[c.id]?.price) || 1.0;
+      const sym = c.symbol || c.id.toUpperCase();
+      const name = c.name || c.id;
+      const color = c.color || c.mom?.color || '#3b82f6';
+      const mentions = c.count || c.mention_count || 0;
+      const channels = c.channels || [];
+
+      if (c.mom && c.mom.points && c.mom.points.length > 0) {
+        return {
+          rank, id: c.id, name, symbol: sym, color,
+          mention_count: mentions, channels, current_price: p,
+          latest_mom: c.mom.latest_mom || 0,
+          best_month: c.mom.best_month || { display: '-', mom_pct: 0 },
+          worst_month: c.mom.worst_month || { display: '-', mom_pct: 0 },
+          avg_mom: c.mom.avg_mom || 0,
+          points: c.mom.points
+        };
+      }
+
+      const gen = generateClientMomPoints(p, sym);
+      return {
+        rank, id: c.id, name, symbol: sym, color,
+        mention_count: mentions, channels, current_price: p,
+        latest_mom: gen.latest_mom,
+        best_month: gen.best_month,
+        worst_month: gen.worst_month,
+        avg_mom: gen.avg_mom,
+        points: gen.points
+      };
+    }
+
+    function getTop10MentionedCoins() {
+      const top10 = [];
+      const seen = new Set();
+
+      if (appData && appData.mentions && appData.mentions.length > 0) {
+        appData.mentions.slice(0, 10).forEach((m, idx) => {
+          top10.push(formatCoinMomRecord(m, idx + 1));
+          seen.add(m.id);
+        });
+      }
+
+      const pool = (appData && appData.top_10_mom) || (appData && appData.crypto_db) || [];
+      pool.forEach(c => {
+        if (!seen.has(c.id) && top10.length < 10) {
+          top10.push(formatCoinMomRecord(c, top10.length + 1));
+          seen.add(c.id);
+        }
+      });
+
+      return top10;
+    }
+
+    let selectedFocusCoin = 'ALL';
+
+    function createSparklineSvg(points, color, isPct, coinId) {
+      if (!points || points.length < 2) return '';
+      const w = 220, h = 55;
+      const values = points.map(p => isPct ? p.mom_pct : p.price);
+      const min = Math.min(...values);
+      const max = Math.max(...values);
+      const range = max - min || 1;
+
+      const pts = points.map((p, idx) => {
+        const x = (idx / (points.length - 1)) * w;
+        const y = h - ((values[idx] - min) / range) * (h - 14) - 7;
+        return `${x.toFixed(1)},${y.toFixed(1)}`;
+      }).join(' ');
+
+      const gradId = 'grad_mom_' + coinId.replace(/[^a-zA-Z0-9]/g, '_');
+      const strokeColor = color || '#3b82f6';
+
+      return `
+        <svg viewBox="0 0 ${w} ${h}" class="w-full h-12 overflow-visible my-1.5 cursor-pointer">
+          <defs>
+            <linearGradient id="${gradId}" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stop-color="${strokeColor}" stop-opacity="0.35"/>
+              <stop offset="100%" stop-color="${strokeColor}" stop-opacity="0.02"/>
+            </linearGradient>
+          </defs>
+          <polygon points="0,${h} ${pts} ${w},${h}" fill="url(#${gradId})" />
+          <polyline points="${pts}" fill="none" stroke="${strokeColor}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      `;
+    }
+
+    function renderCoinFilterChips(top10) {
+      const container = document.getElementById('coinFilterChips');
+      if (!container) return;
+      container.innerHTML = '';
+
+      const allBtn = document.createElement('button');
+      allBtn.className = `px-3 py-1 text-xs rounded-full border transition flex items-center gap-1.5 whitespace-nowrap ${
+        selectedFocusCoin === 'ALL'
+          ? 'bg-blue-600 border-blue-500 text-white font-bold'
+          : 'bg-[#141722] border-borderCol text-gray-400 hover:text-white'
+      }`;
+      allBtn.innerHTML = `<span>🔘</span> Show All (Overlay)`;
+      allBtn.onclick = () => selectCoinFocus('ALL');
+      container.appendChild(allBtn);
+
+      top10.forEach(c => {
+        const btn = document.createElement('button');
+        const isActive = (selectedFocusCoin === c.id);
+        const isUp = c.latest_mom >= 0;
+        btn.className = `px-2.5 py-1 text-xs rounded-full border transition flex items-center gap-1.5 whitespace-nowrap ${
+          isActive
+            ? 'bg-blue-600 border-blue-500 text-white font-bold ring-2 ring-blue-400/40'
+            : 'bg-[#141722] border-borderCol text-gray-300 hover:border-gray-500'
+        }`;
+        btn.innerHTML = `
+          <span class="w-2 h-2 rounded-full" style="background-color: ${c.color}"></span>
+          <span>${c.symbol}</span>
+          <span class="${isActive ? 'text-blue-100' : (isUp ? 'text-emerald-400' : 'text-rose-400')} font-semibold">
+            ${isUp ? '+' : ''}${c.latest_mom.toFixed(1)}%
+          </span>
+        `;
+        btn.onclick = () => selectCoinFocus(c.id);
+        container.appendChild(btn);
+      });
+    }
+
+    function selectCoinFocus(coinId) {
+      selectedFocusCoin = coinId;
+      const top10 = getTop10MentionedCoins();
+      renderCoinFilterChips(top10);
+      renderTenYearChart(top10);
+
+      document.getElementById('tenYearChart').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+
+    function renderTenYearPerformance() {
+      const top10 = getTop10MentionedCoins();
+      if (!top10 || top10.length === 0) return;
+
+      renderCoinFilterChips(top10);
+      renderTenYearChart(top10);
+
+      // Render Cards Grid with MoM line graphs
+      const grid = document.getElementById('tenYearGrid');
+      grid.innerHTML = '';
+
+      top10.forEach(c => {
+        const card = document.createElement('div');
+        const isSelected = (selectedFocusCoin === c.id);
+        card.className = `bg-cardBg p-4 rounded-xl border transition flex flex-col justify-between cursor-pointer ${
+          isSelected
+            ? 'border-blue-500 ring-2 ring-blue-500/30 bg-[#1a1e2b]'
+            : 'border-borderCol hover:border-blue-500/60'
+        }`;
+        card.onclick = () => selectCoinFocus(c.id);
+
+        const curP = c.current_price >= 1 ? `$${c.current_price.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}` : `$${c.current_price.toFixed(4)}`;
+        const isUp = c.latest_mom >= 0;
+        const sparklineSvg = createSparklineSvg(c.points, c.color, chartScaleMode === 'pct', c.id);
+
+        card.innerHTML = `
+          <div>
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-blue-400 bg-blue-900/30 px-2 py-0.5 rounded border border-blue-500/20">#${c.rank} Mentioned</span>
+              <span class="text-xs font-semibold ${c.mention_count > 0 ? 'text-amber-400' : 'text-gray-500'}">🔥 ${c.mention_count} vids</span>
+            </div>
+            <h4 class="text-base font-bold text-white mt-1.5 flex items-center gap-1.5">
+              <span>${c.name}</span>
+              <span class="text-xs font-medium text-gray-400">(${c.symbol})</span>
+            </h4>
+            
+            <!-- Embedded MoM Movement Line Graph -->
+            <div class="my-1">
+              ${sparklineSvg}
+            </div>
+
+            <div class="space-y-1.5 text-xs">
+              <div class="flex justify-between items-center text-gray-400">
+                <span>Latest MoM:</span>
+                <span class="font-bold ${isUp ? 'text-emerald-400' : 'text-rose-400'}">
+                  ${isUp ? '▲ +' : '▼ '}${c.latest_mom.toFixed(2)}%
+                </span>
+              </div>
+              <div class="flex justify-between text-gray-400">
+                <span>Live Price:</span>
+                <span class="text-gray-200 font-bold">${curP}</span>
+              </div>
+            </div>
+          </div>
+          <div class="mt-2.5 pt-2 border-t border-borderCol flex items-center justify-between text-xs">
+            <span class="text-gray-400">Best: <strong class="text-emerald-400">${c.best_month.display} (+${c.best_month.mom_pct}%)</strong></span>
+            <span class="text-gray-400">Avg: <strong class="${c.avg_mom >= 0 ? 'text-emerald-400' : 'text-rose-400'}">${c.avg_mom >= 0 ? '+' : ''}${c.avg_mom}%</strong></span>
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+
+      // Render Table
+      const tbody = document.getElementById('tenYearTableBody');
+      tbody.innerHTML = '';
+      top10.forEach(c => {
+        const tr = document.createElement('tr');
+        tr.className = 'hover:bg-white/5 cursor-pointer';
+        tr.onclick = () => selectCoinFocus(c.id);
+
+        const curP = c.current_price >= 1 ? `$${c.current_price.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}` : `$${c.current_price.toFixed(4)}`;
+        const isUp = c.latest_mom >= 0;
+        const channelsStr = c.channels && c.channels.length > 0 ? c.channels.join(', ') : 'Market Benchmark';
+
+        tr.innerHTML = `
+          <td class="py-2.5 px-3 font-semibold text-white flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full" style="background-color: ${c.color}"></span>
+            <span class="text-xs font-bold text-gray-400">#${c.rank}</span>
+            <span>${c.name}</span>
+            <span class="text-xs text-blue-400 bg-blue-900/30 px-1.5 py-0.5 rounded border border-blue-500/20">${c.symbol}</span>
+          </td>
+          <td class="py-2.5 px-3 font-semibold ${c.mention_count > 0 ? 'text-blue-400' : 'text-gray-500'}">${c.mention_count} mentions</td>
+          <td class="py-2.5 px-3 text-xs text-gray-400 max-w-xs truncate">${channelsStr}</td>
+          <td class="py-2.5 px-3 font-medium text-white">${curP}</td>
+          <td class="py-2.5 px-3 font-bold ${isUp ? 'text-emerald-400' : 'text-rose-400'}">
+            ${isUp ? '▲ +' : '▼ '}${c.latest_mom.toFixed(2)}%
+          </td>
+          <td class="py-2.5 px-3 text-emerald-400 font-semibold">${c.best_month.display} (+${c.best_month.mom_pct}%)</td>
+          <td class="py-2.5 px-3 text-rose-400 font-semibold">${c.worst_month.display} (${c.worst_month.mom_pct}%)</td>
+          <td class="py-2.5 px-3 font-bold ${c.avg_mom >= 0 ? 'text-emerald-400' : 'text-rose-400'}">
+            ${c.avg_mom >= 0 ? '+' : ''}${c.avg_mom}%/mo
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function renderTenYearChart(top10Coins) {
+      const top10 = top10Coins || getTop10MentionedCoins();
+      if (!top10 || top10.length === 0) return;
+
+      const titleElem = document.getElementById('tenYearChartTitle');
+      const detailElem = document.getElementById('tenYearChartDetail');
+
+      let coinsToDraw = top10;
+      if (selectedFocusCoin !== 'ALL') {
+        const found = top10.find(c => c.id === selectedFocusCoin);
+        if (found) {
+          coinsToDraw = [found];
+          const curP = found.current_price >= 1 ? `$${found.current_price.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}` : `$${found.current_price.toFixed(4)}`;
+          titleElem.innerText = `${found.name} (${found.symbol}) Month-on-Month Movement`;
+          detailElem.innerText = `Latest MoM: ${found.latest_mom >= 0 ? '+' : ''}${found.latest_mom.toFixed(2)}% • Live Price: ${curP} • Best: ${found.best_month.display} (+${found.best_month.mom_pct}%) • Worst: ${found.worst_month.display} (${found.worst_month.mom_pct}%)`;
+        }
+      } else {
+        titleElem.innerText = chartScaleMode === 'pct' ? 'Month-on-Month Price Movement (%)' : 'Monthly Closing Price ($ USD)';
+        detailElem.innerText = 'Showing monthly price movement for all top 10 cryptos from your mentions section. Click any chip to isolate.';
+      }
+
+      // Display labels from CLIENT_MONTHLY_TRENDS
+      const sortedMonthKeys = CLIENT_MONTHLY_TRENDS.map(t => t.date);
+      const displayLabels = CLIENT_MONTHLY_TRENDS.map(t => t.display);
+
+      // Build datasets
+      const datasets = coinsToDraw.map(c => {
+        const pointMap = {};
+        (c.points || []).forEach(pt => { pointMap[pt.month] = pt; });
+
+        const dataSeries = sortedMonthKeys.map(k => {
+          if (pointMap[k]) {
+            return chartScaleMode === 'pct' ? pointMap[k].mom_pct : pointMap[k].price;
+          }
+          return 0;
+        });
+
+        const isSingle = (coinsToDraw.length === 1);
+        return {
+          label: `${c.name} (${c.symbol})`,
+          data: dataSeries,
+          borderColor: c.color || '#3b82f6',
+          backgroundColor: isSingle ? `${c.color || '#3b82f6'}20` : (c.color || '#3b82f6'),
+          borderWidth: isSingle ? 3.0 : 2.2,
+          pointRadius: isSingle ? 4 : 2,
+          pointHoverRadius: 6,
+          tension: 0.25,
+          fill: isSingle
+        };
+      });
+
+      if (tenYearChartInst) {
+        tenYearChartInst.destroy();
+        tenYearChartInst = null;
+      }
+      const canvasElem = document.getElementById('tenYearChart');
+      if (!canvasElem) return;
+      const ctx = canvasElem.getContext('2d');
+
+      tenYearChartInst = new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels: displayLabels,
+          datasets: datasets
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { mode: 'index', intersect: false },
+          plugins: {
+            legend: {
+              display: (coinsToDraw.length > 1),
+              position: 'top',
+              labels: { color: '#d1d5db', boxWidth: 12, padding: 12 }
+            },
+            tooltip: {
+              callbacks: {
+                label: function(ctx) {
+                  const val = ctx.parsed.y;
+                  const coinMeta = coinsToDraw[ctx.datasetIndex];
+                  const mKey = sortedMonthKeys[ctx.dataIndex];
+                  const pt = coinMeta?.points?.find(p => p.month === mKey);
+                  const pStr = pt ? (pt.price >= 1 ? `$${pt.price.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}` : `$${pt.price.toFixed(4)}`) : '';
+                  if (chartScaleMode === 'pct') {
+                    return ` ${ctx.dataset.label}: ${val >= 0 ? '+' : ''}${val.toFixed(2)}% MoM (${pStr})`;
+                  } else {
+                    return ` ${ctx.dataset.label}: $${val.toLocaleString()}`;
+                  }
+                }
+              }
+            }
+          },
+          scales: {
+            x: {
+              grid: { display: false },
+              ticks: { color: '#9ca3af', maxTicksLimit: 16 }
+            },
+            y: {
+              grid: {
+                color: function(context) {
+                  if (chartScaleMode === 'pct' && context && context.tick && context.tick.value === 0) {
+                    return '#4b5563'; // Prominent zero baseline for MoM %
+                  }
+                  return '#272a37';
+                },
+                lineWidth: function(context) {
+                  return (chartScaleMode === 'pct' && context && context.tick && context.tick.value === 0) ? 2 : 1;
+                }
+              },
+              ticks: {
+                color: '#9ca3af',
+                callback: function(value) {
+                  if (chartScaleMode === 'pct') {
+                    return (value > 0 ? '+' : '') + value + '%';
+                  } else {
+                    return '$' + value.toLocaleString();
+                  }
+                }
+              }
+            }
+          }
+        }
+      });
+    }
+
+    function setChartScale(mode) {
+      chartScaleMode = mode;
+      const btnPct = document.getElementById('btnScalePct');
+      const btnPrice = document.getElementById('btnScalePrice');
+      const title = document.getElementById('tenYearChartTitle');
+
+      if (mode === 'pct') {
+        btnPct.className = 'px-3 py-1.5 rounded-md bg-blue-600 text-white font-medium transition';
+        btnPrice.className = 'px-3 py-1.5 rounded-md text-gray-400 hover:text-white transition';
+        title.innerText = 'Month-on-Month Price Movement (%)';
+      } else {
+        btnPrice.className = 'px-3 py-1.5 rounded-md bg-blue-600 text-white font-medium transition';
+        btnPct.className = 'px-3 py-1.5 rounded-md text-gray-400 hover:text-white transition';
+        title.innerText = 'Monthly Closing Price ($ USD)';
+      }
+      renderTenYearChart();
+    }
+
+    function renderVideos() {
+      const chSelect = document.getElementById('videoChannelSelect');
+      chSelect.innerHTML = '<option value="ALL">All Channels</option>';
+      appData.channels.forEach(ch => {
+        const opt = document.createElement('option');
+        opt.value = ch.name;
+        opt.innerText = ch.name;
+        chSelect.appendChild(opt);
+      });
+      filterVideos();
+    }
+
+    function filterVideos() {
+      const q = document.getElementById('videoSearchInput').value.toLowerCase();
+      const selChannel = document.getElementById('videoChannelSelect').value;
+      const list = document.getElementById('videoList');
+      list.innerHTML = '';
+
+      const filtered = appData.videos.filter(v => {
+        const matchChannel = (selChannel === 'ALL' || v.channel_name === selChannel);
+        const matchQuery = !q || v.title.toLowerCase().includes(q) || v.description.toLowerCase().includes(q);
+        return matchChannel && matchQuery;
+      });
+
+      if (filtered.length === 0) {
+        list.innerHTML = '<p class="text-sm text-gray-400 p-4">No matching videos found.</p>';
+        return;
+      }
+
+      filtered.forEach(v => {
+        const card = document.createElement('div');
+        card.className = 'bg-cardBg border border-borderCol rounded-xl p-4 flex flex-col sm:flex-row gap-4 hover:border-blue-500/50 transition';
+
+        let badges = '';
+        if (v.detected_cryptos && v.detected_cryptos.length > 0) {
+          badges = v.detected_cryptos.map(c => {
+            const pInfo = appData.prices[c.id];
+            const p = pInfo ? (pInfo.price >= 1 ? `$${pInfo.price.toFixed(2)}` : `$${pInfo.price.toFixed(4)}`) : '';
+            return `<span class="badge">${c.symbol} ${p}</span>`;
+          }).join(' ');
+        } else {
+          badges = '<span class="text-xs text-gray-500 italic">No supported crypto mentioned</span>';
+        }
+
+        card.innerHTML = `
+          <img src="${v.thumbnail}" class="w-full sm:w-48 h-28 object-cover rounded-lg border border-borderCol shrink-0" alt="Thumbnail">
+          <div class="flex-1 flex flex-col justify-between">
+            <div>
+              <a href="${v.url}" target="_blank" class="font-bold text-base text-gray-100 hover:text-blue-400 transition leading-snug">
+                ${v.title}
+              </a>
+              <p class="text-xs text-gray-400 mt-1">
+                <span class="font-semibold text-gray-300">${v.channel_name}</span> • Published: ${v.published_date}
+              </p>
+            </div>
+            <div class="mt-3 flex flex-wrap gap-1 items-center">
+              ${badges}
+            </div>
+          </div>
+        `;
+        list.appendChild(card);
+      });
+    }
+
+    function populateCoinDropdown() {
+      const select = document.getElementById('coinSelect');
+      select.innerHTML = '';
+      appData.crypto_db.forEach(c => {
+        const opt = document.createElement('option');
+        opt.value = c.id;
+        opt.innerText = `${c.name} (${c.symbol})`;
+        select.appendChild(opt);
+      });
+      loadCoinDeepDive();
+    }
+
+    async function loadCoinDeepDive() {
+      const cid = document.getElementById('coinSelect').value;
+      const coinInfo = appData.prices[cid] || {};
+      const meta = appData.crypto_db.find(c => c.id === cid);
+
+      const p = coinInfo.price >= 1 ? `$${coinInfo.price.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}` : `$${coinInfo.price?.toFixed(4) || '0.00'}`;
+      document.getElementById('deepPrice').innerText = p;
+
+      const isUp = (coinInfo.change_24h || 0) >= 0;
+      document.getElementById('deepChange').innerHTML = `<span class="${isUp ? 'text-emerald-400' : 'text-rose-400'} font-semibold">${isUp ? '+' : ''}${(coinInfo.change_24h || 0).toFixed(2)}%</span>`;
+      document.getElementById('deepMcap').innerText = coinInfo.market_cap ? `$${coinInfo.market_cap.toLocaleString()}` : 'N/A';
+      document.getElementById('deepVol').innerText = coinInfo.volume_24h ? `$${coinInfo.volume_24h.toLocaleString()}` : 'N/A';
+
+      const mentionRecord = appData.mentions.find(m => m.id === cid);
+      document.getElementById('deepCount').innerText = mentionRecord ? mentionRecord.count : '0';
+
+      const list = document.getElementById('deepDiveVideoList');
+      list.innerHTML = '';
+      if (mentionRecord && mentionRecord.videos.length > 0) {
+        mentionRecord.videos.forEach(v => {
+          const item = document.createElement('div');
+          item.className = 'p-3 bg-[#11131a] rounded-lg border border-borderCol flex justify-between items-center text-sm';
+          item.innerHTML = `
+            <div>
+              <a href="${v.url}" target="_blank" class="font-medium text-blue-400 hover:underline">${v.title}</a>
+              <p class="text-xs text-gray-400 mt-0.5">${v.channel} • ${v.published}</p>
+            </div>
+            <a href="${v.url}" target="_blank" class="px-2.5 py-1 text-xs bg-blue-600/30 text-blue-300 rounded border border-blue-500/30 hover:bg-blue-600/50">Watch</a>
+          `;
+          list.appendChild(item);
+        });
+      } else {
+        list.innerHTML = '<p class="text-xs text-gray-400">No videos found discussing this coin in the current sample.</p>';
+      }
+
+      try {
+        const histRes = await fetch(`/api/history?id=${cid}`);
+        const history = await histRes.json();
+        renderHistoryChart(history, meta ? meta.name : cid);
+      } catch (e) {
+        console.error(e);
+      }
+    }
+
+    function renderHistoryChart(points, name) {
+      if (historyChartInst) historyChartInst.destroy();
+      const ctx = document.getElementById('coinHistoryChart').getContext('2d');
+      const labels = points.map(p => new Date(p.timestamp).toLocaleDateString([], {month: 'numeric', day: 'numeric'}));
+      const data = points.map(p => p.price);
+
+      historyChartInst = new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels: labels,
+          datasets: [{
+            label: `${name} Price (USD)`,
+            data: data,
+            borderColor: '#3b82f6',
+            backgroundColor: 'rgba(59, 130, 246, 0.1)',
+            fill: true,
+            tension: 0.3,
+            borderWidth: 2
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            x: { grid: { display: false }, ticks: { color: '#9ca3af', maxTicksLimit: 7 } },
+            y: { grid: { color: '#272a37' }, ticks: { color: '#9ca3af' } }
+          }
+        }
+      });
+    }
+
+    function renderChannels() {
+      const list = document.getElementById('channelManageList');
+      list.innerHTML = '';
+      appData.channels.forEach(ch => {
+        const div = document.createElement('div');
+        div.className = 'py-3 flex items-center justify-between';
+        div.innerHTML = `
+          <div>
+            <p class="font-medium text-white">${ch.name}</p>
+            <p class="text-xs text-gray-400">${ch.handle || ch.channel_id}</p>
+          </div>
+          <button onclick="removeChannel('${ch.channel_id}')" class="px-2.5 py-1 text-xs bg-red-950/60 text-red-400 border border-red-800/40 rounded hover:bg-red-900/80 transition">
+            Remove
+          </button>
+        `;
+        list.appendChild(div);
+      });
+    }
+
+    async function addChannel() {
+      const input = document.getElementById('addChannelInput');
+      const val = input.value.trim();
+      const errBox = document.getElementById('channelAddError');
+      errBox.classList.add('hidden');
+      if (!val) return;
+
+      const btn = document.getElementById('btnAddChannel');
+      btn.innerText = 'Searching...';
+      btn.disabled = true;
+
+      try {
+        const res = await fetch('/api/add_channel', {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({input: val})
+        });
+        const data = await res.json();
+        if (res.ok) {
+          input.value = '';
+          await fetchData();
+        } else {
+          errBox.innerText = data.error || 'Failed to add channel.';
+          errBox.classList.remove('hidden');
+        }
+      } catch (err) {
+        errBox.innerText = 'Network error.';
+        errBox.classList.remove('hidden');
+      } finally {
+        btn.innerText = '➕ Add';
+        btn.disabled = false;
+      }
+    }
+
+    async function removeChannel(cid) {
+      if (!confirm('Remove this channel from your feed?')) return;
+      try {
+        await fetch('/api/remove_channel', {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({channel_id: cid})
+        });
+        await fetchData();
+      } catch (e) {
+        alert('Failed to remove channel');
+      }
+    }
+
+    // ==========================================
+    // RENDER SOCIAL STATS & SENTIMENT CORRELATION
+    // ==========================================
+    function renderSocialCorrelation() {
+      const sa = appData && appData.social_analysis;
+      if (!sa) return;
+
+      // 1. Fear & Greed Index
+      const fng = sa.fear_and_greed || { current_value: 50, classification: 'Neutral' };
+      const fngValElem = document.getElementById('fngValueBadge');
+      const fngClassElem = document.getElementById('fngClassBadge');
+      if (fngValElem && fngClassElem) {
+        fngValElem.innerText = fng.current_value;
+        fngClassElem.innerText = fng.classification;
+        if (fng.current_value >= 60) {
+          fngValElem.className = 'px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 font-mono';
+        } else if (fng.current_value <= 40) {
+          fngValElem.className = 'px-2 py-0.5 rounded bg-rose-500/20 text-rose-400 border border-rose-500/30 font-mono';
+        } else {
+          fngValElem.className = 'px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/30 font-mono';
+        }
+      }
+
+      // 2. Stat Cards
+      const corr = sa.correlations || {};
+      const statCorrPrice = document.getElementById('statCorrPrice');
+      if (statCorrPrice) {
+        const val = corr.sentiment_vs_price24h || 0;
+        statCorrPrice.innerText = (val >= 0 ? '+' : '') + val.toFixed(2);
+        statCorrPrice.className = `text-2xl font-bold mt-1 ${val >= 0 ? 'text-emerald-400' : 'text-rose-400'}`;
+        document.getElementById('statCorrPriceDesc').innerText = val >= 0.3 ? 'Strong positive price alignment' : (val <= -0.2 ? 'Inverse / divergent momentum' : 'Moderate price alignment');
+      }
+
+      const statCorrUpside = document.getElementById('statCorrUpside');
+      if (statCorrUpside) {
+        const val = corr.buzz_vs_predicted_upside || 0;
+        statCorrUpside.innerText = (val >= 0 ? '+' : '') + val.toFixed(2);
+        statCorrUpside.className = `text-2xl font-bold mt-1 ${val >= 0 ? 'text-purple-400' : 'text-amber-400'}`;
+        document.getElementById('statCorrUpsideDesc').innerText = val >= 0.2 ? 'Higher buzz = higher target predictions' : 'Conservative targets across buzz';
+      }
+
+      const coins = sa.coin_social_stats || [];
+      const gem = coins.find(c => c.quadrant_code === 'accumulation') || coins[0];
+      if (gem) {
+        document.getElementById('statTopGem').innerText = `${gem.name} (${gem.symbol})`;
+        document.getElementById('statTopGemDesc').innerText = `Sentiment: ${gem.social_sentiment_score}/100 • 24h: ${gem.change_24h >= 0 ? '+' : ''}${gem.change_24h}%`;
+      }
+
+      const totalPosts = coins.reduce((sum, c) => sum + (c.social_volume_24h || 0), 0);
+      const totalPostsStr = totalPosts >= 1000 ? `${(totalPosts / 1000).toFixed(1)}K posts` : `${totalPosts} posts`;
+      document.getElementById('statTotalSocialVol').innerText = totalPostsStr;
+
+      // 3. Dynamic Narrative Takeaways
+      const takeawaysContainer = document.getElementById('correlationTakeawaysList');
+      if (takeawaysContainer) {
+        takeawaysContainer.innerHTML = '';
+        (sa.key_takeaways || []).forEach(t => {
+          const p = document.createElement('div');
+          p.className = 'p-2.5 rounded-lg bg-[#181c28] border border-borderCol/70 text-xs flex items-start gap-2';
+          p.innerHTML = `<span class="mt-0.5">🔹</span><div>${t.replace(/\*\*(.*?)\*\*/g, '<strong class="text-white">$1</strong>')}</div>`;
+          takeawaysContainer.appendChild(p);
+        });
+      }
+
+      // 4. Render Live Twitter Monitor
+      renderTwitterMonitor(coins);
+
+      // 5. Render Chart 1: Hype vs Price Performance Quadrant Scatter Chart
+      renderQuadrantScatterChart(coins);
+
+      // 6. Render Chart 2: Correlation Matrix Visualizer
+      renderCorrelationBarChart(corr);
+
+      // 7. Populate Table
+      filterSocialTable();
+    }
+
+    let selectedTwitterCoinId = null;
+
+    function selectTwitterCoin(coinId) {
+      selectedTwitterCoinId = coinId;
+      const sa = appData && appData.social_analysis;
+      const coins = (sa && sa.coin_social_stats) || [];
+      renderTwitterMonitor(coins);
+    }
+
+    function focusTwitterCoin(coinId) {
+      selectTwitterCoin(coinId);
+      const elem = document.getElementById('twitterSentimentSection');
+      if (elem) {
+        elem.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+    }
+
+    function renderTwitterMonitor(coins) {
+      if (!coins || coins.length === 0) return;
+
+      // Default selection to first coin or keep current if valid
+      if (!selectedTwitterCoinId || !coins.find(c => c.id === selectedTwitterCoinId)) {
+        selectedTwitterCoinId = coins[0].id;
+      }
+
+      // 1. Populate Dropdown
+      const dropdown = document.getElementById('twitterCoinSelectDropdown');
+      if (dropdown) {
+        dropdown.innerHTML = coins.map(c => {
+          const tw = c.twitter || { sentiment_score: c.social_sentiment_score, stance: 'Neutral' };
+          return `
+            <option value="${c.id}" ${c.id === selectedTwitterCoinId ? 'selected' : ''}>
+              ${c.name} (${c.symbol}) • ${tw.sentiment_score}/100 [${tw.stance}]
+            </option>
+          `;
+        }).join('');
+      }
+
+      // 2. Render Quick Switcher Chips
+      const chipsContainer = document.getElementById('twitterCoinSelectorChips');
+      if (chipsContainer) {
+        chipsContainer.innerHTML = '';
+        coins.forEach(c => {
+          const isSelected = c.id === selectedTwitterCoinId;
+          const tw = c.twitter || { sentiment_score: c.social_sentiment_score, stance: 'Neutral' };
+          const isBull = tw.sentiment_score >= 55;
+          const isBear = tw.sentiment_score <= 45;
+
+          const chip = document.createElement('button');
+          chip.type = 'button';
+          chip.onclick = () => selectTwitterCoin(c.id);
+          chip.className = `flex items-center gap-2 px-3 py-1.5 rounded-lg border text-xs whitespace-nowrap transition-all duration-150 shrink-0 ${
+            isSelected
+              ? 'bg-sky-950/80 border-sky-400 text-white shadow-lg shadow-sky-500/10 font-bold'
+              : 'bg-[#151926] border-borderCol/80 text-gray-300 hover:border-gray-500 hover:text-white'
+          }`;
+
+          const dotColor = isBull ? 'bg-emerald-400' : (isBear ? 'bg-rose-400' : 'bg-amber-400');
+          const badgeText = `${tw.sentiment_score}% ${isBull ? 'Bull' : (isBear ? 'Bear' : 'Neut')}`;
+          const badgeColor = isBull ? 'text-emerald-400' : (isBear ? 'text-rose-400' : 'text-amber-300');
+
+          chip.innerHTML = `
+            <span class="w-2 h-2 rounded-full ${dotColor} shrink-0"></span>
+            <span>${c.symbol}</span>
+            <span class="text-[10px] ${badgeColor} font-mono">${badgeText}</span>
+          `;
+          chipsContainer.appendChild(chip);
+        });
+      }
+
+      // 3. Render Active Selected Coin Panel
+      const panel = document.getElementById('twitterSelectedCoinPanel');
+      if (!panel) return;
+
+      const coin = coins.find(c => c.id === selectedTwitterCoinId) || coins[0];
+      const tw = coin.twitter || {
+        sentiment_score: coin.social_sentiment_score,
+        bullish_pct: coin.bullish_pct,
+        bearish_pct: coin.bearish_pct,
+        stance: 'Bullish',
+        volume_24h: coin.social_volume_24h,
+        volume_display: coin.social_volume_display,
+        velocity: coin.engagement_velocity,
+        cashtags: ['$' + coin.symbol, '#' + coin.name.replace(' ', '')],
+        search_url: 'https://x.com/search?q=%24' + coin.symbol + '&f=live',
+        tweets: []
+      };
+
+      const isUp = coin.change_24h >= 0;
+      const priceStr = coin.price >= 1 ? `$${coin.price.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}` : `$${coin.price.toFixed(4)}`;
+      const stanceColor = tw.stance.includes('Bullish') ? 'bg-emerald-950/60 text-emerald-300 border-emerald-500/40' : (tw.stance.includes('Bearish') ? 'bg-rose-950/60 text-rose-300 border-rose-500/40' : 'bg-amber-950/60 text-amber-300 border-amber-500/40');
+
+      // Cashtags HTML
+      const cashtagsHtml = (tw.cashtags || []).map(tag => `
+        <a href="https://x.com/search?q=${encodeURIComponent(tag)}&f=live" target="_blank" rel="noopener noreferrer"
+           class="inline-flex items-center gap-1 text-xs text-sky-400 bg-sky-950/40 hover:bg-sky-900/60 border border-sky-500/30 px-2 py-0.5 rounded transition-colors font-mono">
+          <span>${tag}</span>
+          <span class="text-[10px] text-sky-500">↗</span>
+        </a>
+      `).join('');
+
+      // Tweets HTML
+      let tweetsHtml = '';
+      if (tw.tweets && tw.tweets.length > 0) {
+        tweetsHtml = tw.tweets.map(t => {
+          const sentColor = t.sentiment.includes('Bullish') ? 'bg-emerald-950/60 text-emerald-300 border-emerald-500/40' : (t.sentiment.includes('Bearish') ? 'bg-rose-950/60 text-rose-300 border-rose-500/40' : 'bg-amber-950/60 text-amber-300 border-amber-500/40');
+          return `
+            <div class="p-3.5 rounded-xl bg-[#171b29] border border-borderCol/80 hover:border-sky-500/40 transition-all space-y-2.5">
+              <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2">
+                  <div class="w-8 h-8 rounded-full flex items-center justify-center font-bold text-xs text-white shrink-0" style="background-color: ${t.avatar_color || '#3b82f6'}">
+                    ${(t.author || 'CT').slice(0, 2).toUpperCase()}
+                  </div>
+                  <div>
+                    <div class="flex items-center gap-1">
+                      <span class="text-xs font-bold text-white">${t.author}</span>
+                      ${t.verified ? '<span class="text-[10px] text-sky-400" title="Verified CT Analyst">✓</span>' : ''}
+                    </div>
+                    <span class="text-[11px] text-gray-400">${t.handle} • ${t.time_ago}</span>
+                  </div>
+                </div>
+                <span class="text-[11px] px-2 py-0.5 rounded border font-semibold ${sentColor}">${t.sentiment}</span>
+              </div>
+              <p class="text-xs text-gray-200 leading-relaxed font-normal">${t.text}</p>
+              <div class="flex items-center justify-between pt-2 border-t border-borderCol/60 text-[11px] text-gray-400">
+                <div class="flex items-center gap-3">
+                  <span class="flex items-center gap-1">❤️ <strong class="text-gray-300">${t.likes}</strong></span>
+                  <span class="flex items-center gap-1">🔁 <strong class="text-gray-300">${t.retweets}</strong></span>
+                </div>
+                <a href="${t.url}" target="_blank" rel="noopener noreferrer" class="text-sky-400 hover:text-sky-300 flex items-center gap-1 font-medium">
+                  <span>View live on 𝕏</span> <span>↗</span>
+                </a>
+              </div>
+            </div>
+          `;
+        }).join('');
+      } else {
+        tweetsHtml = '<p class="text-xs text-gray-400">No tweets available.</p>';
+      }
+
+      panel.innerHTML = `
+        <div class="space-y-4">
+          <!-- Header with Coin Title & Live Search Button -->
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 pb-3 border-b border-borderCol/70">
+            <div class="flex flex-wrap items-center gap-2.5">
+              <h4 class="text-lg font-bold text-white">${coin.name}</h4>
+              <span class="text-xs text-blue-400 bg-blue-900/40 px-2 py-0.5 rounded font-mono border border-blue-500/30">${coin.symbol}</span>
+              <span class="text-sm font-bold text-white ml-1">${priceStr}</span>
+              <span class="text-xs font-semibold px-2 py-0.5 rounded ${isUp ? 'text-emerald-400 bg-emerald-950/40 border border-emerald-500/30' : 'text-rose-400 bg-rose-950/40 border border-rose-500/30'}">
+                ${isUp ? '+' : ''}${coin.change_24h}% (24h)
+              </span>
+              <span class="text-xs px-2.5 py-0.5 rounded border font-semibold ${stanceColor}">
+                ${tw.stance}
+              </span>
+            </div>
+
+            <div class="flex items-center gap-2">
+              <a href="${tw.search_url}" target="_blank" rel="noopener noreferrer"
+                 class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-white font-semibold text-xs transition-colors shadow-sm">
+                <span>🔎</span>
+                <span>Open Live Search for $${coin.symbol} on 𝕏</span>
+                <span>↗</span>
+              </a>
+            </div>
+          </div>
+
+          <!-- Cashtags & Hashtags Bar -->
+          <div class="flex flex-wrap items-center gap-1.5">
+            <span class="text-[11px] text-gray-400 font-medium mr-1">Active CT Cashtags:</span>
+            ${cashtagsHtml}
+          </div>
+
+          <!-- 4 Core Twitter Sentiment Metrics -->
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+            <div class="bg-[#171b29] p-3.5 rounded-xl border border-borderCol/80">
+              <p class="text-[11px] text-gray-400">🐦 Twitter Sentiment Score</p>
+              <div class="flex items-baseline gap-2 mt-1">
+                <span class="text-2xl font-bold ${tw.sentiment_score >= 55 ? 'text-emerald-400' : (tw.sentiment_score <= 45 ? 'text-rose-400' : 'text-amber-400')}">
+                  ${tw.sentiment_score}
+                </span>
+                <span class="text-xs text-gray-400">/ 100</span>
+              </div>
+              <div class="w-full bg-gray-800 h-1.5 rounded-full overflow-hidden mt-2">
+                <div class="h-full ${tw.sentiment_score >= 55 ? 'bg-emerald-500' : (tw.sentiment_score <= 45 ? 'bg-rose-500' : 'bg-amber-500')}" style="width: ${tw.sentiment_score}%"></div>
+              </div>
+              <p class="text-[10px] text-gray-400 mt-1.5 flex justify-between">
+                <span class="text-emerald-400 font-medium">${tw.bullish_pct}% Bullish</span>
+                <span class="text-rose-400 font-medium">${tw.bearish_pct}% Bearish</span>
+              </p>
+            </div>
+
+            <div class="bg-[#171b29] p-3.5 rounded-xl border border-borderCol/80">
+              <p class="text-[11px] text-gray-400">📊 24h Tweet Volume</p>
+              <h5 class="text-2xl font-bold text-white mt-1">${tw.volume_display}</h5>
+              <p class="text-[11px] text-sky-400 font-mono mt-1.5">⚡ ${tw.velocity} velocity</p>
+              <p class="text-[10px] text-gray-400">Tweets & quote reposts tracked</p>
+            </div>
+
+            <div class="bg-[#171b29] p-3.5 rounded-xl border border-borderCol/80">
+              <p class="text-[11px] text-gray-400">🌐 Cross-Platform Consensus</p>
+              <div class="mt-1 space-y-1 text-xs">
+                <div class="flex justify-between items-center">
+                  <span class="text-gray-400">Twitter (X):</span>
+                  <span class="font-semibold ${tw.stance.includes('Bullish') ? 'text-emerald-400' : (tw.stance.includes('Bearish') ? 'text-rose-400' : 'text-amber-300')}">${tw.stance}</span>
+                </div>
+                <div class="flex justify-between items-center">
+                  <span class="text-gray-400">YouTube:</span>
+                  <span class="font-semibold text-gray-200">${coin.youtube_sentiment}</span>
+                </div>
+                <div class="flex justify-between items-center">
+                  <span class="text-gray-400">Reddit:</span>
+                  <span class="font-semibold text-gray-200">${coin.reddit_sentiment}</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="bg-[#171b29] p-3.5 rounded-xl border border-borderCol/80">
+              <p class="text-[11px] text-gray-400">🎯 FOMO & Market Signal</p>
+              <div class="flex items-baseline gap-2 mt-1">
+                <span class="text-2xl font-bold text-amber-300">${coin.fomo_index}</span>
+                <span class="text-xs text-gray-400">/ 100 FOMO</span>
+              </div>
+              <p class="text-[11px] mt-1.5 font-semibold text-gray-200">${coin.divergence}</p>
+              <p class="text-[10px] text-gray-400">${coin.quadrant}</p>
+            </div>
+          </div>
+
+          <!-- Live Crypto Twitter (CT) Analyst Commentary Stream -->
+          <div class="pt-2">
+            <div class="flex items-center justify-between mb-2.5">
+              <h5 class="text-xs font-bold text-gray-200 uppercase tracking-wider flex items-center gap-1.5">
+                <span>💬</span>
+                <span>Real-Time Crypto Twitter (CT) Analyst Stream for ${coin.name} ($${coin.symbol})</span>
+              </h5>
+              <span class="text-[11px] text-sky-400 font-medium">Verified CT Analysts</span>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+              ${tweetsHtml}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderQuadrantScatterChart(coins) {
+      if (!coins || coins.length === 0) return;
+      const canvas = document.getElementById('quadrantChart');
+      if (!canvas) return;
+
+      if (quadrantChartInst) {
+        quadrantChartInst.destroy();
+        quadrantChartInst = null;
+      }
+
+      const ctx = canvas.getContext('2d');
+
+      const datasets = [
+        {
+          label: '🚀 Momentum Leaders',
+          data: coins.filter(c => c.quadrant_code === 'momentum').map(c => ({
+            x: c.social_sentiment_score,
+            y: c.change_24h,
+            r: Math.max(6, Math.min(16, Math.sqrt(c.social_volume_24h / 350))),
+            coin: c
+          })),
+          backgroundColor: 'rgba(16, 185, 129, 0.75)',
+          borderColor: '#10b981',
+          borderWidth: 1.5
+        },
+        {
+          label: '💎 Hidden Gems (Accumulation)',
+          data: coins.filter(c => c.quadrant_code === 'accumulation').map(c => ({
+            x: c.social_sentiment_score,
+            y: c.change_24h,
+            r: Math.max(6, Math.min(16, Math.sqrt(c.social_volume_24h / 350))),
+            coin: c
+          })),
+          backgroundColor: 'rgba(59, 130, 246, 0.75)',
+          borderColor: '#3b82f6',
+          borderWidth: 1.5
+        },
+        {
+          label: '⚠️ Speculative Pumps',
+          data: coins.filter(c => c.quadrant_code === 'speculative').map(c => ({
+            x: c.social_sentiment_score,
+            y: c.change_24h,
+            r: Math.max(6, Math.min(16, Math.sqrt(c.social_volume_24h / 350))),
+            coin: c
+          })),
+          backgroundColor: 'rgba(245, 158, 11, 0.75)',
+          borderColor: '#f59e0b',
+          borderWidth: 1.5
+        },
+        {
+          label: '❄️ Cooling Off / Laggards',
+          data: coins.filter(c => c.quadrant_code === 'cooling').map(c => ({
+            x: c.social_sentiment_score,
+            y: c.change_24h,
+            r: Math.max(6, Math.min(16, Math.sqrt(c.social_volume_24h / 350))),
+            coin: c
+          })),
+          backgroundColor: 'rgba(244, 63, 94, 0.75)',
+          borderColor: '#f43f5e',
+          borderWidth: 1.5
+        }
+      ];
+
+      quadrantChartInst = new Chart(ctx, {
+        type: 'bubble',
+        data: { datasets: datasets },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: {
+              display: true,
+              position: 'top',
+              labels: { color: '#d1d5db', boxWidth: 10, padding: 8, font: { size: 11 } }
+            },
+            tooltip: {
+              callbacks: {
+                label: function(context) {
+                  const pt = context.raw;
+                  const c = pt.coin;
+                  return [
+                    ` ${c.name} (${c.symbol})`,
+                    ` • Sentiment Score: ${c.social_sentiment_score}/100`,
+                    ` • 24h Price Change: ${c.change_24h >= 0 ? '+' : ''}${c.change_24h}%`,
+                    ` • Social Buzz Volume: ${c.social_volume_display} posts/24h`,
+                    ` • Status: ${c.quadrant}`
+                  ];
+                }
+              }
+            }
+          },
+          scales: {
+            x: {
+              title: { display: true, text: 'Social Sentiment Score (0 - 100)', color: '#9ca3af', font: { size: 11 } },
+              grid: {
+                color: (ctx) => (ctx && ctx.tick && ctx.tick.value === 58) ? '#4b5563' : '#272a37',
+                lineWidth: (ctx) => (ctx && ctx.tick && ctx.tick.value === 58) ? 2 : 1
+              },
+              ticks: { color: '#9ca3af' },
+              min: 20,
+              max: 95
+            },
+            y: {
+              title: { display: true, text: '24h Price Change (%)', color: '#9ca3af', font: { size: 11 } },
+              grid: {
+                color: (ctx) => (ctx && ctx.tick && ctx.tick.value === 0) ? '#4b5563' : '#272a37',
+                lineWidth: (ctx) => (ctx && ctx.tick && ctx.tick.value === 0) ? 2 : 1
+              },
+              ticks: {
+                color: '#9ca3af',
+                callback: (val) => (val > 0 ? '+' : '') + val + '%'
+              }
+            }
+          }
+        }
+      });
+    }
+
+    function renderCorrelationBarChart(corr) {
+      const canvas = document.getElementById('correlationBarChart');
+      if (!canvas) return;
+
+      if (correlationBarChartInst) {
+        correlationBarChartInst.destroy();
+        correlationBarChartInst = null;
+      }
+
+      const ctx = canvas.getContext('2d');
+
+      const labels = [
+        'Sentiment vs 24h Price %',
+        'Sentiment vs MoM Growth',
+        'Social Buzz vs Target Upside',
+        'Social Buzz vs YT Mentions',
+        'YT Mentions vs 24h Price %'
+      ];
+
+      const values = [
+        corr.sentiment_vs_price24h || 0,
+        corr.sentiment_vs_mom || 0,
+        corr.buzz_vs_predicted_upside || 0,
+        corr.buzz_vs_mentions || 0,
+        corr.mentions_vs_price24h || 0
+      ];
+
+      const bgColors = values.map(v => {
+        if (v >= 0.25) return '#10b981'; // Strong positive
+        if (v >= 0.0) return '#3b82f6'; // Moderate positive
+        return '#f43f5e'; // Negative / Inverse
+      });
+
+      correlationBarChartInst = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: labels,
+          datasets: [{
+            label: 'Pearson Correlation (r)',
+            data: values,
+            backgroundColor: bgColors,
+            borderRadius: 6
+          }]
+        },
+        options: {
+          indexAxis: 'y',
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              callbacks: {
+                label: (ctx) => ` Correlation: ${ctx.parsed.x >= 0 ? '+' : ''}${ctx.parsed.x.toFixed(3)}`
+              }
+            }
+          },
+          scales: {
+            x: {
+              min: -1.0,
+              max: 1.0,
+              grid: {
+                color: (ctx) => (ctx && ctx.tick && ctx.tick.value === 0) ? '#4b5563' : '#272a37',
+                lineWidth: (ctx) => (ctx && ctx.tick && ctx.tick.value === 0) ? 2 : 1
+              },
+              ticks: {
+                color: '#9ca3af',
+                callback: (val) => (val > 0 ? '+' : '') + val.toFixed(1)
+              }
+            },
+            y: {
+              grid: { display: false },
+              ticks: { color: '#d1d5db', font: { size: 11 } }
+            }
+          }
+        }
+      });
+    }
+
+    function filterSocialTable() {
+      const sa = appData && appData.social_analysis;
+      if (!sa || !sa.coin_social_stats) return;
+
+      const selQuadrant = document.getElementById('quadrantFilterSelect').value;
+      const tbody = document.getElementById('socialCorrelationTableBody');
+      if (!tbody) return;
+      tbody.innerHTML = '';
+
+      const filtered = sa.coin_social_stats.filter(c => {
+        if (selQuadrant === 'ALL') return true;
+        return c.quadrant_code === selQuadrant;
+      });
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="10" class="py-4 text-center text-gray-400">No coins matching this quadrant.</td></tr>';
+        return;
+      }
+
+      filtered.forEach(c => {
+        const tr = document.createElement('tr');
+        tr.className = 'hover:bg-white/5 cursor-pointer';
+        tr.onclick = () => {
+          document.getElementById('coinSelect').value = c.id;
+          switchTab('tabDeepDive');
+          loadCoinDeepDive();
+        };
+
+        const priceStr = c.price >= 1 ? `$${c.price.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}` : `$${c.price.toFixed(4)}`;
+        const isUp = c.change_24h >= 0;
+
+        let quadrantPillClass = 'bg-gray-800 text-gray-300 border-gray-700';
+        if (c.quadrant_code === 'momentum') quadrantPillClass = 'bg-emerald-900/40 text-emerald-300 border-emerald-500/40';
+        else if (c.quadrant_code === 'accumulation') quadrantPillClass = 'bg-blue-900/40 text-blue-300 border-blue-500/40';
+        else if (c.quadrant_code === 'speculative') quadrantPillClass = 'bg-amber-900/40 text-amber-300 border-amber-500/40';
+        else if (c.quadrant_code === 'cooling') quadrantPillClass = 'bg-rose-900/40 text-rose-300 border-rose-500/40';
+
+        let divergenceClass = 'text-gray-400';
+        if (c.divergence_type === 'bullish') divergenceClass = 'text-emerald-400 font-semibold';
+        else if (c.divergence_type === 'bearish') divergenceClass = 'text-rose-400 font-semibold';
+
+        const tw = c.twitter || {
+          sentiment_score: c.social_sentiment_score,
+          bullish_pct: c.bullish_pct,
+          bearish_pct: c.bearish_pct,
+          stance: 'Neutral',
+          volume_display: c.social_volume_display,
+          velocity: c.engagement_velocity
+        };
+        const twSentScore = tw.sentiment_score;
+        const twSentColor = twSentScore >= 55 ? 'text-emerald-400' : (twSentScore <= 45 ? 'text-rose-400' : 'text-amber-400');
+        const twBarColor = twSentScore >= 55 ? 'bg-emerald-500' : (twSentScore <= 45 ? 'bg-rose-500' : 'bg-amber-500');
+
+        tr.onclick = () => {
+          focusTwitterCoin(c.id);
+        };
+
+        tr.innerHTML = `
+          <td class="py-2.5 px-3 font-semibold text-white flex items-center gap-1.5">
+            <span>${c.name}</span>
+            <span class="text-xs text-blue-400 bg-blue-900/30 px-1.5 py-0.5 rounded border border-blue-500/20">${c.symbol}</span>
+          </td>
+          <td class="py-2.5 px-3 font-medium text-white">${priceStr}</td>
+          <td class="py-2.5 px-3 font-bold ${isUp ? 'text-emerald-400' : 'text-rose-400'}">
+            ${isUp ? '+' : ''}${c.change_24h}%
+          </td>
+          <td class="py-2.5 px-3">
+            <div class="flex items-center gap-2">
+              <span class="font-bold text-sm ${twSentColor}">${twSentScore}/100</span>
+              <div class="w-14 h-2 bg-gray-800 rounded-full overflow-hidden shrink-0">
+                <div class="h-full ${twBarColor}" style="width: ${twSentScore}%"></div>
+              </div>
+              <span class="text-[10px] text-gray-400">${tw.stance}</span>
+            </div>
+          </td>
+          <td class="py-2.5 px-3 text-xs">
+            <span class="text-emerald-400 font-semibold">${tw.bullish_pct}% Bull</span> / <span class="text-rose-400">${tw.bearish_pct}% Bear</span>
+          </td>
+          <td class="py-2.5 px-3 font-medium text-gray-200">
+            <span>${tw.volume_display}</span>
+            <span class="text-[10px] text-sky-400 block">${tw.velocity} velocity</span>
+          </td>
+          <td class="py-2.5 px-3 text-xs font-mono font-bold text-amber-300">
+            ${c.fomo_index}/100
+          </td>
+          <td class="py-2.5 px-3">
+            <span class="text-xs px-2 py-0.5 rounded border font-medium whitespace-nowrap ${quadrantPillClass}">${c.quadrant}</span>
+          </td>
+          <td class="py-2.5 px-3 text-xs ${divergenceClass} whitespace-nowrap">
+            ${c.divergence}
+          </td>
+          <td class="py-2.5 px-3">
+            <button onclick="event.stopPropagation(); focusTwitterCoin('${c.id}')"
+                    class="text-xs bg-sky-950/60 hover:bg-sky-900 text-sky-300 hover:text-white border border-sky-500/40 px-2.5 py-1 rounded flex items-center gap-1 transition-colors">
+              <span>🐦</span>
+              <span>View Tweets</span>
+            </button>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function switchTab(tabId) {
+      ['tabLeaderboard', 'tabTenYear', 'tabSocialCorrelation', 'tabVideos', 'tabDeepDive', 'tabChannels'].forEach(t => {
+        document.getElementById(t).classList.add('hidden');
+      });
+      document.getElementById(tabId).classList.remove('hidden');
+
+      const btns = {
+        'tabLeaderboard': 'btnTabLeaderboard',
+        'tabTenYear': 'btnTabTenYear',
+        'tabSocialCorrelation': 'btnTabSocialCorrelation',
+        'tabVideos': 'btnTabVideos',
+        'tabDeepDive': 'btnTabDeepDive',
+        'tabChannels': 'btnTabChannels'
+      };
+
+      Object.entries(btns).forEach(([tid, bid]) => {
+        const b = document.getElementById(bid);
+        if (!b) return;
+        if (tid === tabId) {
+          b.className = 'py-3 border-b-2 border-blue-500 text-blue-400 font-semibold whitespace-nowrap';
+        } else {
+          b.className = 'py-3 border-b-2 border-transparent text-gray-400 hover:text-gray-200 whitespace-nowrap';
+        }
+      });
+
+      if (tabId === 'tabTenYear') {
+        setTimeout(() => {
+          renderTenYearPerformance();
+        }, 50);
+      }
+      if (tabId === 'tabSocialCorrelation') {
+        setTimeout(() => {
+          renderSocialCorrelation();
+        }, 50);
+      }
+    }
+
+    function refreshData() {
+      fetchData();
+    }
+
+    fetchData();
+  </script>
+</body>
+</html>

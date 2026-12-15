@@ -1,0 +1,10 @@
+services:
+  - type: web
+    name: cryptotube
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements-server.txt
+    startCommand: python server.py
+    envVars:
+      - key: PORT
+        value: 10000
